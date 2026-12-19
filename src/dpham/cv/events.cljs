@@ -1,83 +1,94 @@
 (ns dpham.cv.events
   (:require
-   [ajax.core :as ajax :refer [json-request-format json-response-format]]
-   [cljs-time.coerce :refer [to-long]]
+   ["papaparse" :as papa]
+   [ajax.core :as ajax]
    [clojure.string :as str]
    [day8.re-frame.http-fx]
-   [day8.re-frame.tracing :refer-macros [fn-traced]]
-   [re-frame.core :refer [reg-event-db reg-event-fx reg-fx]]
    [dpham.cv.db :refer [default-db]]
-   ["d3" :as d3]))
+   [re-frame.core :as rf]))
 
-(reg-event-db
- :initialise-db
- (fn [_ _] default-db))
-
-(reg-event-fx
- :set-active-panel
- (fn [{db :db} [_ panel]] {:db (assoc db :active-panel panel)}))
-
-(reg-event-db
- :ui-states/toggle-drawer
- (fn [db _]
-   (update-in db [:ui-states :drawer-open?] (fnil not false))))
-
-(reg-event-db
- :ui-states/toggle-drawer-sublist
- (fn [db [_ sublist-id]]
-   (let [path [:ui-states :drawer-displayed-sublists]
-         sublists (get-in db path)]
-     (update-in db path #(if (contains? sublists sublist-id)
-                           (disj % sublist-id) (conj % sublist-id))))))
+(def local-datasets
+  "Datasets fetched once when the application starts."
+  [{:id :work-xp :filename "work_xp.csv"}
+   {:id :work-desc :filename "work_desc.json"}
+   {:id :formal-education :filename "formal_education.json"}
+   {:id :continuing-education :filename "continuing_education.json"}
+   {:id :grades :filename "grades.csv"}
+   {:id :hard-skills :filename "hard_skills.csv"}
+   {:id :skills :filename "skills.json"}
+   {:id :programming-skills :filename "programming_skills.json"}])
 
 (defn filename-extension [filename]
-  (-> filename (str/split ".") last keyword))
+  (-> filename (str/split #"\.") last keyword))
 
-(defn xhrio-map
-  "Sugar around http-xhrio to around several data format"
-  [event data-id request]
-  (let [default-request
-        {:method :get
-         :format (ajax/json-request-format)
-         :response-format (ajax/json-response-format {:keywords? true})
-         :on-success
-         [(keyword (str/join "-" [(name event) "success"])) data-id]
-         :on-failure [:api-request-error event data-id]}]
-    (merge default-request request)))
+(defn response-format-for [filename]
+  (if (= :csv (filename-extension filename))
+    (ajax/text-response-format)
+    (ajax/json-response-format {:keywords? true})))
 
-(reg-event-fx
+(defn parse-csv [text]
+  (let [result (papa/parse text #js {:skipEmptyLines true})
+        [headers & rows] (js->clj (.-data result))
+        keys (mapv (comp keyword str/trim) headers)]
+    (mapv (fn [row] (zipmap keys (mapv str/trim row))) rows)))
+
+(defn parse-response [extension result]
+  (if (= :csv extension) (parse-csv result) result))
+
+(rf/reg-event-fx
+ :initialise-db
+ (fn [_ _]
+   {:db default-db
+    :dispatch [:load-local-data]}))
+
+(rf/reg-event-fx
+ :load-local-data
+ (fn [_ _]
+   {:dispatch-n
+    (mapv (fn [{:keys [id filename]}]
+            [:request-local-data id filename])
+          local-datasets)}))
+
+(rf/reg-event-fx
  :request-local-data
- (fn
-   [{:keys [db]} [event event-id m]]
-   (let [file-extension (filename-extension (m :filename "*.csv"))
-         format (file-extension {:json (ajax/json-response-format
-                                        {:keywords? (:keywordize-keys? m true)})
-                                 :csv (ajax/text-response-format)})]
-     (if (contains? (:data db {}) event-id)
-       {:db db}
-       {:db db
-        :http-xhrio
-        (xhrio-map
-         event event-id
-         {:uri (str/join "/" ["data" (:filename m)])
-          :response-format format
-          :on-success [:request-local-data-success event-id file-extension
-                       (:mapper m identity)]})}))))
+ (fn [{:keys [db]} [_ data-id filename]]
+   (if (contains? (:data db) data-id)
+     {:db db}
+     {:db db
+      :http-xhrio
+      {:method :get
+       :uri (str "data/" filename)
+       :format (ajax/json-request-format)
+       :response-format (response-format-for filename)
+       :on-success [:request-local-data-success data-id (filename-extension filename)]
+       :on-failure [:api-request-error data-id]}})))
 
-(reg-event-fx
+(rf/reg-event-fx
  :request-local-data-success
- (fn
-   [{:keys [db]} [_ event-id file-extension mapper result]]
-   (let [result
-         (case file-extension
-           :csv (-> d3 (.csvParse result) (js->clj :keywordize-keys true))
-           :json result)
-         result-mapped (mapper result)]
-     {:db (assoc-in db [:data event-id] result-mapped)})))
+ (fn [{:keys [db]} [_ data-id extension result]]
+   {:db (assoc-in db [:data data-id] (parse-response extension result))}))
 
-(reg-event-fx
+(rf/reg-event-fx
  :api-request-error
- (fn-traced
-  [{:keys [db]} [_ request-type response]]
-  {:db (update-in db [:errors request-type]
-                  (fnil conj []) response)}))
+ (fn [{:keys [db]} [_ data-id response]]
+   {:db (update-in db [:errors data-id] (fnil conj []) response)}))
+
+(rf/reg-event-db
+ :set-active-panel
+ (fn [db [_ panel]]
+   (assoc db :active-panel panel)))
+
+(rf/reg-event-db
+ :ui/set-state
+ (fn [db [_ state-key value]]
+   (assoc-in db [:ui-states state-key] value)))
+
+(rf/reg-event-db
+ :ui/toggle-expanded
+ (fn [db [_ state-key item-id]]
+   (update-in db [:ui-states state-key]
+              (fn [expanded]
+                (let [expanded (or expanded #{})]
+                  (if (contains? expanded item-id)
+                    (disj expanded item-id)
+                    (conj expanded item-id)))))))

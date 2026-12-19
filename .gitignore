@@ -1,2 +1,5 @@
 node_modules/*
 .shadow-cljs/*
+public/js/*
+public/css/app.css
+.nrepl-port

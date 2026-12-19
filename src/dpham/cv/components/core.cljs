@@ -1,64 +1,71 @@
 (ns dpham.cv.components.core
+  "Shared Tailwind-styled building blocks used by every panel."
   (:require
-   ["@material-ui/core" :as mui]
-   ["@material-ui/core/colors" :as mui-colors]
-   ["@material-ui/core/styles" :refer [withStyles createMuiTheme]]
    [clojure.string :as str]
-   [dpham.cv.components.style :refer-macros (defstyled)]
-   [goog.object :as gobj]
-   [re-frame.core :as rf]
-   [reagent.core :as reagent]
-   [reagent.dom :as dom]))
+   [dpham.cv.components.icons :as icons]))
 
-(defn cs [& names]
-  (str/join " " (filter identity names)))
+(defn cs
+  "Joins class names, dropping nil and blank entries."
+  [& classes]
+  (str/join " " (remove str/blank? classes)))
 
-(defn client-width [component]
-  (let [node (dom/dom-node component)]
-    (if node (.-clientWidth node) 0)))
+(defn card [& children]
+  (into [:div {:class "overflow-hidden rounded-lg bg-white shadow-md"}] children))
 
-(defn combine-style-fns [style-fns]
-  (fn [theme]
-    (reduce #(.assign js/Object %1 %2) ((apply juxt style-fns) theme))))
+(defn section-title [text]
+  [:h2 {:class "rounded-lg bg-white px-4 py-3 text-xl font-semibold text-red-700 shadow-md"}
+   text])
 
-(defn with-styles [style-fns component]
-  ((withStyles (combine-style-fns style-fns)) (reagent/reactify-component component)))
+(defn loading []
+  [:div {:class "flex justify-center p-10"}
+   [:p {:class "animate-pulse text-lg text-slate-500"} "Loading..."]])
 
-(defn mui-list-item [[icon text] & {:keys [dispatch-event style]}]
-  [:> mui/ListItem {:button true
-                    :on-click (when dispatch-event #(rf/dispatch dispatch-event))
-                    :style style}
-   (when icon [:> mui/ListItemIcon {:style {:padding-left "8px"}}
-               [:> icon {:style {:color "white"}}]])
-   [:> mui/ListItemText {:primaryTypographyProps #js {:style #js {:color "white"}}
-                         :primary text}]])
+(defn external-link [{:keys [href class]} & children]
+  (into [:a {:href href
+             :target "_blank"
+             :rel "noopener noreferrer"
+             :class (cs "text-red-700 hover:underline" class)}]
+        children))
 
-(def custom-theme
-  (createMuiTheme
-   #js {:typography #js {:fontSize 18 :body2 #js {:fontSize 28} :body1 #js {:fontSize 18}}
-        :palette #js {:primary #js {:main (gobj/get (.-red mui-colors) 700)}
-                      :secondary #js {:main (gobj/get (.-blue mui-colors) 900) :dark "#ca0"}
-                      :type "light"
-                      :background #js {:default (gobj/get (.-grey mui-colors) 900)}}}))
+(defn toggle-button [{:keys [expanded? on-toggle]}]
+  (let [label (if expanded? "Hide" "Show more")
+        icon (if expanded? icons/expand-less-icon icons/expand-more-icon)]
+    [:button {:type "button"
+              :title label
+              :on-click on-toggle
+              :class "ml-auto flex items-center gap-1 rounded px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50"}
+     label
+     [icon "w-5 h-5"]]))
 
-(defn panel-style [theme]
-  (let [drawer-width 240
-        transitions (.-transitions theme)
-        duration (.-duration transitions)
-        easing-sharpe (.. transitions -easing -sharp)]
-    #js
-    {:appBarSpacer (.. theme -mixins -toolbar)
-     :content #js {:flex-grow 1
-                   :padding (* 3 (.. theme -spacing -unit))
-                   :height "100vh"
-                   :overflow "auto"
-                   :background-color (.. theme -palette -background -default)}}))
+(defn tab-bar [{:keys [tabs active-tab on-select]}]
+  [:div {:class "flex flex-wrap gap-1 border-b border-slate-200 bg-slate-50 px-2 pt-2"}
+   (for [{:keys [id label]} tabs]
+     ^{:key id}
+     [:button {:type "button"
+               :on-click #(on-select id)
+               :class (cs "rounded-t px-4 py-2 text-sm font-medium"
+                          (if (= id active-tab)
+                            "bg-white text-red-700 shadow"
+                            "text-slate-500 hover:text-red-700"))}
+      label])])
 
-(defstyled icon-button
-  mui/IconButton
-  {:margin-left 5 :margin-right 5
-   :color (gobj/get (.-red mui-colors) 900)
-   :padding 5
-   "&:hover" {:background-color (gobj/get (.-red mui-colors) 700)
-              :color "#fff"
-              :box-shadow "0 4px 6px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.08)"}})
+(defn detail-list [items]
+  [:ul {:class "space-y-2 border-t border-slate-200 px-5 py-4"}
+   (for [text items]
+     ^{:key text}
+     [:li {:class "flex items-start gap-2"}
+      [icons/arrow-right-icon "mt-1 h-4 w-4 shrink-0 text-red-700"]
+      [:span {:class "text-sm text-slate-700"} text]])])
+
+(defn modal [{:keys [open? title on-close]} & children]
+  (when open?
+    [:div {:class "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"}
+     [:div {:class "w-full max-w-lg rounded-lg bg-white shadow-xl"}
+      [:div {:class "flex items-center justify-between border-b border-slate-200 px-5 py-3"}
+       [:h3 {:class "text-lg font-semibold text-slate-800"} title]
+       [:button {:type "button"
+                 :title "Close"
+                 :on-click on-close
+                 :class "rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-red-700"}
+        [icons/close-icon "h-5 w-5"]]]
+      (into [:div {:class "max-h-96 overflow-y-auto px-5 py-4"}] children)]]))

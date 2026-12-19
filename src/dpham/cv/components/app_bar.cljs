@@ -1,51 +1,49 @@
 (ns dpham.cv.components.app-bar
+  "Top navigation bar: panel tabs on the left, social links on the right."
   (:require
-   [dpham.cv.components.core :refer (custom-theme cs with-styles icon-button)]
-   [dpham.cv.router :refer (nav-icons)]
-   ["@material-ui/core" :as mui]
-   ["@material-ui/icons/Email" :default ic-email]
-   ["mdi-material-ui/Linkedin" :default ic-linked-in]
-   ["mdi-material-ui/Twitter" :default ic-twitter]))
+   [dpham.cv.components.core :as ui]
+   [dpham.cv.components.icons :as icons]
+   [re-frame.core :as rf]))
 
-(defn app-bar-style [theme]
-  (let [transitions (.. theme -transitions)
-        easing-sharp (.. transitions -easing -sharp)
-        duration (.. transitions -duration)]
+(def navigation-tabs
+  [{:panel :welcome :label "Home" :icon icons/home-icon}
+   {:panel :work :label "Professional Experience" :icon icons/work-icon}
+   {:panel :education :label "Education" :icon icons/school-icon}
+   {:panel :skills :label "Skills" :icon icons/code-icon}])
 
-    #js {:appBar
-         #js {:transition
-              (.create transitions
-                       #js ["width" "margin"]
-                       #js {:easing easing-sharp
-                            :duration (.-leavingScreen duration)})}}))
+(def social-links
+  [{:label "Email" :href "mailto:davidpham87@gmail.com" :icon icons/email-icon}
+   {:label "Twitter" :href "https://twitter.com/LittleFunnyGeek" :icon icons/twitter-icon}
+   {:label "LinkedIn" :href "https://www.linkedin.com/in/davidpham87/" :icon icons/linkedin-icon}])
 
-;; bad design, should just be hidden
-(defn menu-button-style [theme]
-  #js {:menuButton #js {:margin-left 12 :margin-right 36}
-       :menuButtonHidden #js {:display "none"}})
+(defn nav-button [{:keys [panel label icon]} active-panel]
+  (let [active? (= panel active-panel)]
+    [:button {:type "button"
+              :title label
+              :on-click #(rf/dispatch [:set-active-panel panel])
+              :class (ui/cs "flex items-center gap-1 rounded px-3 py-2 text-sm font-medium"
+                            (if active?
+                              "bg-red-50 text-red-700"
+                              "text-slate-500 hover:bg-slate-100 hover:text-red-700"))}
+     [icon "h-5 w-5"]
+     [:span {:class "hidden md:inline"} label]]))
 
-(defn toolbar-style [theme]
-  #js {:toolbar #js {:padding-right 24}
-       :title #js {:padding-left 36 :flex-grow 1}})
+(defn social-button [{:keys [label href icon]}]
+  [:a {:href href
+       :title label
+       :target "_blank"
+       :rel "noopener noreferrer"
+       :class "rounded p-2 text-slate-500 hover:bg-slate-100 hover:text-red-700"}
+   [icon "h-5 w-5"]])
 
-(defn link-icon [icon-comp link]
-  [:> icon-button
-   {:size :small :onClick #(.open js/window link "_blank") :color "inherit"}
-   [:> icon-comp]])
-
-(defn app-bar-react [{:keys [classes] :as props}]
-  [:> mui/AppBar {:color "default"
-                  :position "absolute" :class (cs (.-appBar classes))}
-   [:> mui/Toolbar {:disableGutters false :class (cs (.-toolbar classes))}
-    [:<> (nav-icons)]
-    [:> mui/Hidden {:xsDown true}
-     [:> mui/Typography {:component "h1" :variant "h6" :color "primary" :no-wrap true
-                         :class (cs (.-title classes))}
-      "David Pham's CV"]]
-    [:div {:style {:margin-left :auto}}
-     [link-icon ic-email "mailto:davidpham87@gmail.com"]
-     [link-icon ic-twitter "https://twitter.com/LittleFunnyGeek"]
-     [link-icon ic-linked-in "https://www.linkedin.com/in/davidpham87/"]]]])
-
-(def app-bar
-   (with-styles [app-bar-style menu-button-style toolbar-style] app-bar-react))
+(defn app-bar []
+  (let [active-panel @(rf/subscribe [:active-panel])]
+    [:header {:class "sticky top-0 z-40 bg-white shadow"}
+     [:nav {:class "mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-4 py-2"}
+      (for [tab navigation-tabs]
+        ^{:key (:panel tab)} [nav-button tab active-panel])
+      [:span {:class "flex-1"}]
+      [:h1 {:class "mr-2 hidden text-lg font-semibold text-red-700 lg:block"}
+       "David Pham's CV"]
+      (for [link social-links]
+        ^{:key (:label link)} [social-button link])]]))
