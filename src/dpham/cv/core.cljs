@@ -1,11 +1,17 @@
 (ns dpham.cv.core
-  (:require [reagent.dom :as dom]
-            [dpham.cv.views :refer [app]]
-            [dpham.cv.events]
-            [dpham.cv.subs]))
+  (:require
+   [dpham.cv.events]
+   [dpham.cv.subs]
+   [dpham.cv.views :refer [app]]
+   [re-frame.core :as rf]
+   [reagent.dom.client :as dom-client]))
+
+(defonce react-root
+  (dom-client/create-root (.getElementById js/document "app")))
 
 (defn ^:export main []
-  (dom/render [app] (.getElementById js/document "app")))
+  (rf/dispatch-sync [:initialise-db])
+  (dom-client/render react-root [app]))
 
 (defn ^:dev/after-load start []
-  (main))
+  (dom-client/render react-root [app]))

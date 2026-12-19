@@ -1,177 +1,93 @@
 (ns dpham.cv.panels.education
   (:require
-   ["@material-ui/core" :as mui]
-   ["@material-ui/icons/Close" :default ic-close]
-   ["@material-ui/icons/ExpandLess" :default ic-expand-less]
-   ["@material-ui/icons/ExpandMore" :default ic-expand-more]
-   ["@material-ui/icons/KeyboardArrowRight" :default ic-keyboard-arrow-right]
-   ["@material-ui/icons/Link" :default ic-link]
-   [dpham.cv.components.core :refer [cs panel-style with-styles custom-theme]]
+   [dpham.cv.components.core :as ui]
+   [dpham.cv.components.icons :as icons]
    [dpham.cv.components.markdown :refer [markdown]]
-   [goog.object :as gobj]
-   [re-frame.core :refer [subscribe dispatch reg-sub]]
-   [reagent.core :as reagent]))
+   [re-frame.core :as rf]))
 
-(def primary-color (.. custom-theme -palette -primary -main))
+(defn school-header [{:keys [name location website graduation-date]}]
+  [:div {:class "flex flex-wrap items-start justify-between gap-2"}
+   [:p {:class "font-semibold text-slate-800"}
+    [ui/external-link {:href website} name]
+    [:span {:class "font-normal text-slate-500"} (str ", " location)]]
+   [:span {:class "text-sm text-slate-500"} graduation-date]])
 
-(reg-sub
- ::school-grades-map
- (fn []
-   (subscribe [:data-by-id :grades]))
- (fn [data]
-   (group-by :school data)))
+(defn grades-button [{:keys [key]}]
+  [:button {:type "button"
+            :on-click #(rf/dispatch [:ui/set-state :grades-school key])
+            :class "rounded px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50"}
+   "Grades"])
 
-(defn education-card-details [description]
-  [:> mui/CardContent
-   [:> mui/List
-    (into [:<>]
-          (mapv #(vector :> mui/ListItem
-                         [:> ic-keyboard-arrow-right]
-                         [markdown %]) description))]])
+(defn education-card [{:keys [key degree gpa description media] :as education}]
+  (let [expanded? @(rf/subscribe [:ui/expanded? :expanded-education key])]
+    [ui/card
+     [:img {:src (str "/" media) :alt degree :class "h-44 w-full object-cover"}]
+     [:div {:class "flex flex-col gap-2 p-5"}
+      [:p {:class "font-medium text-slate-800"} degree]
+      [school-header education]
+      [:div {:class "flex items-center justify-between"}
+       [:div {:class "text-sm text-slate-600"}
+        [:i "GPA: "] [markdown gpa]]
+       [grades-button education]]
+      [ui/toggle-button
+       {:expanded? expanded?
+        :on-toggle #(rf/dispatch [:ui/toggle-expanded :expanded-education key])}]]
+     (when expanded?
+       [ui/detail-list description])]))
 
-(defn section-title [s]
-  [:> mui/Grid {:item true :xs 12}
-   [:> mui/Paper
-    [:> mui/Card
-     [:> mui/CardHeader {:title s
-                         :style {:color primary-color}}]]]])
+(defn continuing-header [{:keys [name plateform website graduation-date]}]
+  [:div {:class "flex flex-col gap-2"}
+   [:p {:class "font-semibold text-slate-800"} name]
+   [:div {:class "flex flex-wrap items-start justify-between gap-2"}
+    [ui/external-link {:href website :class "text-sm"} plateform]
+    [:span {:class "text-sm text-slate-500"} graduation-date]]])
 
-(defn education-card-grades [_ key _]
-  (let [grades-data (subscribe [::school-grades-map])
-        grades-school (reagent/track! #(get (deref %) key) grades-data)]
-    (fn [show? _ name]
-      (tap> {:show? @show? :name name})
-      ^{:key @show?}
-      [:> mui/Dialog {:open @show? :on-close #(reset! show? false)}
-       [:> mui/DialogTitle
-        [:> mui/Grid {:container true :justify :space-between :alignItems :center}
-         [:> mui/Grid {:item true}
-          "Grades at " name]
-         [:> mui/Grid {:item true}
-          [:> mui/IconButton {:on-click #(reset! show? false)}
-           [:> ic-close]]]]]
-       [:> mui/DialogContent
-        [:> mui/List
-         (for [{:keys [lectures]} @grades-school]
-           ^{:key lectures}
-           [:> mui/ListItem
-            [:> mui/DialogContentText lectures]])]]])))
+(defn certificate-link [verification-link]
+  (when verification-link
+    [:a {:href verification-link
+         :target "_blank"
+         :rel "noopener noreferrer"
+         :title "Link to certificate"
+         :class "rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-red-700"}
+     [icons/link-icon "h-5 w-5"]]))
 
-(defn education-card [m]
-  (let [expand-more? (reagent/atom false)
-        show-grades? (reagent/atom false)]
-    (fn [{:keys [key degree location name website gpa description graduation-date
-                 media] :as m}]
-      (let [info-label (if @expand-more? "Hide" "Show more")]
-        [:> mui/Grid {:item true :xs 12 :md 6 :lg 4 :style {:height "100%"}}
-         [:> mui/Paper {:style {:height "100%"}}
-          [:> mui/Card {:style {:height "100%"}}
-           [:> mui/CardMedia {:component "img" :src media :style {:height 216}}]
-           [:> mui/CardHeader
-            {:title degree
-             :subheader
-             (reagent/as-element
-              [:> mui/Grid {:container true :justify :space-between}
-               [:> mui/Grid {:item true}
-                [:> mui/Link {:href website} name]
-                (str ", " location)]
-               [:> mui/Grid {:item true} graduation-date]])}]
-           [:> mui/CardContent {:style {:height "100%"}}
-            [:> mui/Grid {:container true :justify :space-between
-                          :alignItems :center}
-             [:> mui/Grid {:item true}
-              [:> mui/Typography [:i "GPA: "] [markdown gpa]]]
-             [:> mui/Grid {:item true}
-              [:> mui/Button
-               {:on-click #(reset! show-grades? true)
-                :style {:color primary-color}}
-               "Grades"]
-              [education-card-grades show-grades? key name]]]]
-           [:> mui/CardActions
-            [:div {:style {:marginLeft :auto}}
-             [:> mui/Button
-              {:onClick #(swap! expand-more? not)
-               :style {:color primary-color}}
-              info-label]
-             [:> mui/Tooltip {:title info-label}
-              [:> mui/IconButton
-               {:onClick #(swap! expand-more? not)}
-               [:> (if @expand-more? ic-expand-less ic-expand-more)]]]]]
-           [:> mui/Collapse {:in @expand-more?}
-            [education-card-details description]]]]]))))
+(defn continuing-education-card [{:keys [key description verification-link] :as education}]
+  (let [expanded? @(rf/subscribe [:ui/expanded? :expanded-continuing key])
+        toggle #(rf/dispatch [:ui/toggle-expanded :expanded-continuing key])]
+    [ui/card
+     [:div {:class "flex h-full flex-col gap-2 p-5"}
+      [continuing-header education]
+      [:div {:class "flex items-center"}
+       [certificate-link verification-link]
+       [ui/toggle-button {:expanded? expanded? :on-toggle toggle}]]]
+     (when expanded?
+       [ui/detail-list description])]))
 
-(defn education-cards []
-  (let [education-data (subscribe [:data-by-id :formal-education])]
-    (fn []
-      [:<> (for [m @education-data]
-             ^{:key (:key m)} [education-card m])])))
+(defn grades-modal [formal-education]
+  (let [school-key @(rf/subscribe [:ui-state :grades-school])
+        grades-by-school @(rf/subscribe [:grades-by-school])
+        school (first (filter #(= (:key %) school-key) formal-education))
+        grades (get grades-by-school school-key)]
+    [ui/modal
+     {:open? (boolean school-key)
+      :title (str "Grades at " (or (:name school) school-key))
+      :on-close #(rf/dispatch [:ui/set-state :grades-school nil])}
+     [:ul {:class "list-disc space-y-1 pl-5 text-sm text-slate-700"}
+      (for [{:keys [lectures]} grades]
+        ^{:key lectures} [:li lectures])]]))
 
-(defn continuing-education-card
-  [m]
-  (let [expand-more? (reagent/atom false)]
-    (fn [{:keys [key plateform name website description graduation-date
-                 verification-link]
-          :as m}]
-      (let [info-label (if @expand-more? "Hide" "Show more")]
-        [:> mui/Grid {:item true :xs 12 :sm 6 :lg 4 :style {:height "100%"}}
-         [:> mui/Card {:style {:display :flex :height "100%" :flex-direction :column}}
-          [:> mui/CardHeader
-           {:title name
-            :subheader
-            (reagent/as-element
-             [:> mui/Grid {:container true :justify :space-between}
-              [:> mui/Grid {:item true}
-               [:> mui/Link {:href website} plateform]]
-              [:> mui/Grid {:item true} graduation-date]])}]
-          [:> mui/CardActions {:style {:display :flex :flex-grow 1}}
-           (when verification-link
-             [:> mui/Tooltip {:title "Link to certificate"}
-              [:> mui/IconButton
-               {:onClick #(.open js/window verification-link "_blank")
-                :color "inherit"}
-               [:> ic-link]]])
-           [:div {:style {:marginLeft :auto}}
-            [:> mui/Button
-             {:onClick #(swap! expand-more? not)
-              :style {:color primary-color}}
-             info-label]
-            [:> mui/Tooltip {:title info-label}
-             [:> mui/IconButton
-              {:onClick #(swap! expand-more? not)}
-              [:> (if @expand-more? ic-expand-less ic-expand-more)]]]]]
-          [:> mui/Collapse {:in @expand-more?}
-           [education-card-details description]]]]))))
-
-(defn continuing-education-cards []
-  (let [data (subscribe [:data-by-id :continuing-education])]
-    (fn []
-      [:<> (for [m @data] ^{:key (:key m)} [continuing-education-card m])])))
-
-(defn init-event []
-  (dispatch [:request-local-data :formal-education {:filename "formal_education.json"}])
-  (dispatch [:request-local-data :continuing-education {:filename "continuing_education.json"}])
-  (dispatch [:request-local-data :grades {:filename "grades.csv"}]))
-
-(defn root-panel [{:keys [classes] :as props}]
-  (init-event)
-  (let [data (subscribe [:data-by-id :grades])]
-    (fn [{:keys [classes] :as props}]
-      (when @data
-        [:main {:class (cs (gobj/get classes "content"))}
-         [:div {:class (cs (gobj/get classes "appBarSpacer"))}]
-         [:> mui/Grow {:in true :timeout 1000}
-          [:> mui/Grid {:container true
-                        :align-items :flex-start :spacing 4}
-           [section-title "Education"]
-           [education-cards]
-           [section-title "Continuing Education"]
-           [continuing-education-cards]]]]))))
-
-(defn root [] [:> (with-styles [panel-style] root-panel)])
-
-(comment
-  (do
-    (dpham.cv.core/main)
-    (dispatch [:initialise-db])
-    (init-event)
-    (dispatch [:set-active-panel :education])))
+(defn root []
+  (let [formal-education @(rf/subscribe [:data-by-id :formal-education])
+        continuing-education @(rf/subscribe [:data-by-id :continuing-education])]
+    (if (or (nil? formal-education) (nil? continuing-education))
+      [ui/loading]
+      [:section {:class "space-y-6"}
+       [ui/section-title "Education"]
+       [:div {:class "grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3"}
+        (for [education formal-education]
+          ^{:key (:key education)} [education-card education])]
+       [ui/section-title "Continuing Education"]
+       [:div {:class "grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3"}
+        (for [education continuing-education]
+          ^{:key (:key education)} [continuing-education-card education])]
+       [grades-modal formal-education]])))

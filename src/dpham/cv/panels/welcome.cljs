@@ -1,62 +1,53 @@
 (ns dpham.cv.panels.welcome
   (:require
-   [reagent.core :as reagent]
-   [re-frame.core :refer [subscribe dispatch]]
-   [dpham.cv.router :refer [tabs nav-icons]]
-   [dpham.cv.components.core :refer [cs panel-style with-styles custom-theme]]
-   [dpham.cv.components.app-bar :refer [app-bar]]
+   [dpham.cv.components.app-bar :refer [navigation-tabs]]
+   [dpham.cv.components.core :as ui]
    [dpham.cv.components.markdown :refer [markdown]]
-   [goog.object :as gobj]
-   ["@material-ui/core" :as mui]))
+   [re-frame.core :as rf]))
 
-(def <sub (comp deref subscribe))
-(def >evt dispatch)
+(def welcome-text
+  "# Welcome to my online resume!
 
-(defn why? []
-  [:> mui/Card {:style {:margin-top 20}}
-   [:> mui/CardHeader {:title "Why?"}]
-   [:> mui/CardContent
-    [markdown {:style {:font-size "large"}}
-     "It demonstrates my ability to create dashboard with `react`, `plotly`, `google
-closure` (for dead code elimination) and my ability to compose text with
-`markdown`. The two tabs professional experience and education are derived from
-data, while the *skills* panel shows cross-filtering between a plot and
-information.
+This simple website is built with `ClojureScript`, `re-frame`, `React` and
+`Tailwind CSS`.")
 
-Although my core skills rely on data analysis, the expectations around my output
-increased considerably and it would be impossible to meet them without different
-type of technologies. This project aims to show that I can learn skills outside
-of core skills."]]
-   [:> mui/CardActions
-    [:div {:style {:margin-left :auto}} (rest (nav-icons))]]])
+(def why-text
+  "It demonstrates my ability to create dashboards with `React` and my ability
+to compose text with `markdown`. The two tabs professional experience and
+education are derived from data, while the *skills* panel shows
+cross-filtering between a plot and information.
 
-(defn welcome-message []
-  [markdown {:style {:font-size "large" :color :white}}
-   "# Welcome to my online resume!
-
-This simple website is built with wrappers around `Javascript` and `ReactJS`,
-using `ClojureScript`."])
+Although my core skills rely on data analysis, the expectations around my
+output increased considerably and it would be impossible to meet them without
+different type of technologies. This project aims to show that I can learn
+skills outside of core skills.")
 
 (defn picture []
-  [:> mui/Grid {:item true}
-   [:img
-    {:src "/images/photo_casual.jpg"
-     :style {:object-fit :cover :width "100%" :height "100%" :max-width 300 :max-height 300 :margin 0 :border-radius "25%"} ;; :float :right
-     :title "If you want to see me in a suit, visit my LinkedIn profile :-)"}]])
+  [:img {:src "/images/photo_casual.jpg"
+         :alt "David Pham"
+         :title "If you want to see me in a suit, visit my LinkedIn profile :-)"
+         :class "h-64 w-64 rounded-3xl object-cover shadow-lg"}])
 
-(defn root-panel [{:keys [classes] :as props}]
-  [:main {:class (cs (gobj/get classes "content"))}
-   [:div {:class (cs (gobj/get classes "appBarSpacer"))}]
-   [:> mui/Fade {:in true :timeout 1000}
-    [:> mui/Grid {:container true :justify :space-around}
-     [:> mui/Grid {:item true :xs 12 :sm 10 :md 8 :lg 6 :xl 4}
-      [:> mui/Grid {:container true :justify :space-around}
-       [:> mui/Grid {:xs 12 :md 6 :lg 4 :style {:display :flex :justify-content :center}}
-        [:div {:style {:display :flex}}
-         [picture]]]
-       [:> mui/Grid {:xs 12 :md 6 :lg 6}
-        [:<> [welcome-message]]]]
-      [:> mui/Grid {:xs 12}
-       [why?]]]]]])
+(defn explore-button [{:keys [panel label icon]}]
+  [:button {:type "button"
+            :on-click #(rf/dispatch [:set-active-panel panel])
+            :class "flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white shadow hover:bg-red-800"}
+   [icon "h-5 w-5"]
+   label])
 
-(defn root [] [:> (with-styles [panel-style] root-panel)])
+(defn why-card []
+  [ui/card
+   [:div {:class "space-y-3 p-5"}
+    [:h2 {:class "text-xl font-semibold text-red-700"} "Why?"]
+    [markdown why-text "text-base"]
+    [:div {:class "flex flex-wrap gap-3 pt-2"}
+     (for [tab (rest navigation-tabs)]
+       ^{:key (:panel tab)} [explore-button tab])]]])
+
+(defn root []
+  [:section {:class "space-y-6"}
+   [ui/card
+    [:div {:class "flex flex-col items-center gap-6 p-6 md:flex-row"}
+     [picture]
+     [markdown welcome-text "text-base"]]]
+   [why-card]])
