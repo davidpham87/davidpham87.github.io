@@ -244,6 +244,7 @@
       { href: "#experience", label: "Experience" },
       { href: "#education", label: "Education" },
       { href: "#skills", label: "Skills" },
+      { href: "#embedding-map", label: "3D map" },
       { href: "#about", label: "About" },
     ];
     items.forEach(function (item) {
@@ -273,7 +274,7 @@
     return header;
   }
 
-  function renderExperience(workXp, workDesc) {
+  function renderExperience(workXp, workDesc, companies) {
     const section = el("section", "section");
     section.id = "experience";
     const container = el("div", "container");
@@ -306,6 +307,28 @@
       const card = el("div", "timeline-card");
 
       const header = el("div", "timeline-header");
+      const identity = el("div", "timeline-identity");
+      const companyMeta = companies[job.company] || {};
+      const shortName = companyMeta.shortName || job.company;
+      const logoWrap = el("span", "company-logo");
+      const initials = shortName.split(/\s+/).map(function (part) { return part[0]; }).join("").slice(0, 3);
+      logoWrap.appendChild(el("span", "company-logo-fallback", initials.toUpperCase()));
+      if (companyMeta.logo) {
+        const logo = el("img", "company-logo-image");
+        logo.src = companyMeta.logo;
+        logo.alt = shortName + " logo";
+        logo.width = 48;
+        logo.height = 48;
+        logo.loading = "lazy";
+        logo.addEventListener("error", function () {
+          logoWrap.classList.add("is-fallback");
+        });
+        logoWrap.appendChild(logo);
+      } else {
+        logoWrap.classList.add("is-fallback");
+      }
+      identity.appendChild(logoWrap);
+
       const company = el("h3", "timeline-company");
       if (job.website && job.website.startsWith("http")) {
         const a = el("a", null, job.company);
@@ -316,7 +339,8 @@
       } else {
         company.textContent = job.company;
       }
-      header.appendChild(company);
+      identity.appendChild(company);
+      header.appendChild(identity);
       header.appendChild(el("span", "timeline-date", job["job-date"] || ""));
       card.appendChild(header);
 
@@ -375,15 +399,15 @@
     formalEdu.forEach(function (edu) {
       const card = el("article", "edu-card reveal");
 
-      const header = el("div", "edu-card-header");
+      const header = el("div", "edu-banner");
       if (edu.media) {
-        const logo = el("img", "edu-logo");
-        logo.src = edu.media;
-        logo.alt = edu.name + " logo";
-        logo.loading = "lazy";
-        header.appendChild(logo);
+        const banner = el("img", "edu-banner-image");
+        banner.src = edu.media;
+        banner.alt = edu.name + " campus";
+        banner.loading = "lazy";
+        header.appendChild(banner);
       }
-      const headerText = el("div");
+      const headerText = el("div", "edu-banner-content");
       const instName = el("h3", "edu-institution");
       if (edu.website) {
         const a = el("a", null, edu.name);
@@ -688,6 +712,27 @@
     return section;
   }
 
+  function renderEmbeddingMap() {
+    const section = el("section", "section embedding-section");
+    section.id = "embedding-map";
+    const container = el("div", "container");
+
+    container.appendChild(
+      sectionHeader(
+        "Semantic view",
+        "My career in embedding space",
+        "Companies, education, and skills mapped from their meaning—not from a hand-drawn org chart. Drag to explore the sphere and select a node to learn more."
+      )
+    );
+
+    const root = el("div", "embedding-map");
+    root.id = "embedding-map-root";
+    root.innerHTML = '<div class="embedding-loading"><div class="loading-spinner"></div><p>Preparing the embedding map…</p></div>';
+    container.appendChild(root);
+    section.appendChild(container);
+    return section;
+  }
+
   function renderAbout(skillsData) {
     const section = el("section", "section");
     section.id = "about";
@@ -931,6 +976,8 @@
       fetchJson("data/skills.json"),
       fetchJson("data/programming_skills.json"),
       fetchText("data/hard_skills.csv").then(parseCsv),
+      fetchJson("data/companies.json"),
+      fetchJson("data/embedding-map.json").catch(function () { return null; }),
     ])
       .then(function (results) {
         const workXp = results[0];
@@ -940,19 +987,34 @@
         const skillsData = results[4];
         const progSkills = results[5];
         const hardSkills = results[6];
+        const companies = results[7];
+        const embeddingMap = results[8];
 
         loading.remove();
 
-        main.appendChild(renderExperience(workXp, workDesc));
+        main.appendChild(renderExperience(workXp, workDesc, companies));
         main.appendChild(renderEducation(formalEdu));
         main.appendChild(renderCertifications(continuingEdu));
         main.appendChild(renderHardSkills(hardSkills));
         main.appendChild(renderSkills(skillsData));
         main.appendChild(renderProgramming(progSkills));
+        main.appendChild(renderEmbeddingMap());
         main.appendChild(renderAbout(skillsData));
         main.appendChild(renderContact());
 
         app.appendChild(renderFooter());
+
+        const mapRoot = document.getElementById("embedding-map-root");
+        if (embeddingMap && mapRoot && typeof window !== "undefined") {
+          import("/js/embedding-map.js")
+            .then(function (module) { return module.mountEmbeddingMap(mapRoot, embeddingMap); })
+            .catch(function (error) {
+              console.error(error);
+              mapRoot.innerHTML = '<p class="embedding-error">The 3D map could not be loaded. Please refresh the page to try again.</p>';
+            });
+        } else if (!embeddingMap && mapRoot) {
+          mapRoot.innerHTML = '<p class="embedding-error">The embedding map is temporarily unavailable.</p>';
+        }
 
         setupReveal();
         animateSkillBars();
