@@ -6,6 +6,24 @@
             [cv.util :as util]
             [cv.rich-text :as rt]))
 
+(defn- flip-card! [e]
+  (.stopPropagation e)
+  (let [card (.closest (.-currentTarget e) ".flip-card")]
+    (when card
+      (.toggle (.-classList card) "is-flipped")
+      (.add (.-classList card) "is-manual"))))
+
+(defn- logo-badge [logo short-name small?]
+  [:span {:class (str "company-logo" (when small? " company-logo-sm") (when-not logo " is-fallback"))}
+   [:span.company-logo-fallback (util/company-initials short-name)]
+   (when logo
+     [:img.company-logo-image
+      {:src logo
+       :alt (str short-name " logo")
+       :width 48 :height 48 :loading "lazy"
+       :on-error (fn [e]
+                   (-> e .-target .-parentNode .-classList (.add "is-fallback")))}])])
+
 (defn- timeline-item-view [idx job desc-map companies]
   (let [company-name (:company job)
         meta (get companies (keyword company-name))
@@ -20,17 +38,12 @@
      [:div.flip-card
       [:div.flip-card-inner
        [:div.flip-card-face.flip-card-front.timeline-card
+        [:button.flip-toggle {:type "button" :aria-label "Show details" :title "Flip card"
+                              :on-click flip-card!}
+         (ui/icon "flip")]
         [:div.timeline-header
          [:div.timeline-identity
-          [:span {:class (str "company-logo" (when-not logo " is-fallback"))}
-           [:span.company-logo-fallback (util/company-initials short-name)]
-           (when logo
-             [:img.company-logo-image
-              {:src logo
-               :alt (str short-name " logo")
-               :width 48 :height 48 :loading "lazy"
-               :on-error (fn [e]
-                           (-> e .-target .-parentNode .-classList (.add "is-fallback")))}])]
+          (logo-badge logo short-name false)
           (if (and website (str/starts-with? website "http"))
             [:h3.timeline-company
              [:a {:href website :target "_blank" :rel "noopener noreferrer"} company-name]]
@@ -45,17 +58,21 @@
                (when (seq s)
                  ^{:key s} [:span.tag s])))])
         (when (seq details)
-          [:div.flip-hint (ui/icon "layers") [:span "Scroll to flip for details"]])]
+          [:div.flip-hint (ui/icon "layers") [:span "Scroll or tap to flip for details"]])]
        [:div.flip-card-face.flip-card-back.timeline-card
+        [:button.flip-toggle {:type "button" :aria-label "Show summary" :title "Flip card"
+                              :on-click flip-card!}
+         (ui/icon "flip")]
         [:div.flip-card-back-header
-         [:span.flip-card-back-eyebrow (ui/icon "briefcase") [:span "Experience details"]]
-         [:span.flip-card-back-company company-name]
-         [:span.flip-card-back-role role]]
+         (logo-badge logo short-name true)
+         [:div.flip-card-back-idtext
+          [:span.flip-card-back-eyebrow (ui/icon "briefcase") [:span "Experience details"]]
+          [:span.flip-card-back-company company-name]
+          [:span.flip-card-back-role role]]]
         (when (seq details)
           [:ul.timeline-details
            (for [d details]
              ^{:key d} (ui/rich :li d))])]]]]))
-
 (defn experience-view [view]
   (let [desc-map (util/index-by :company (:workDesc view))
         companies (:companies view)]

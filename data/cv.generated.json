@@ -603,6 +603,7 @@
     }
   },
   "sectionOrder": [
+    "about",
     "experience",
     "education",
     "certifications",
@@ -610,7 +611,6 @@
     "skills",
     "programming",
     "embedding-map",
-    "about",
     "contact"
   ],
   "style": {
@@ -1763,6 +1763,7 @@
       }
     ],
     "cv/section-order": [
+      "about",
       "experience",
       "education",
       "certifications",
@@ -1770,7 +1771,6 @@
       "skills",
       "programming",
       "embedding-map",
-      "about",
       "contact"
     ],
     "cv/overrides": {},
