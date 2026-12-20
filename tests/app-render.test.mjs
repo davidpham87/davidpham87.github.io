@@ -94,7 +94,8 @@ test("compiled ClojureScript app renders every configured section from generated
   const { document } = window;
 
   assert.deepEqual(requests.sort(), ["data/cv.generated.json", "data/embedding-map.json"]);
-  assert.equal(document.querySelectorAll(".company-logo-image").length, 8);
+  assert.equal(document.querySelectorAll(".flip-card-front .company-logo-image").length, 8);
+  assert.equal(document.querySelectorAll(".flip-card-back .company-logo-image").length, 8);
   assert.equal(document.querySelectorAll(".edu-banner-image").length, 3);
   assert.equal(document.querySelectorAll(".timeline-company").length, 8);
   assert.equal(document.querySelectorAll(".cert-card").length, 5);
@@ -111,6 +112,8 @@ test("compiled ClojureScript app renders every configured section from generated
   assert.equal(document.querySelectorAll(".flip-card-front").length, 8);
   assert.equal(document.querySelectorAll(".flip-card-back").length, 8);
   assert.equal(document.querySelectorAll(".flip-hint").length, 8);
+  assert.equal(document.querySelectorAll(".flip-toggle").length, 16);
+  assert.equal(document.querySelectorAll(".nav-progress-bar").length, 1);
   for (const id of ["experience", "education", "certifications", "competencies", "skills", "programming", "embedding-map", "about", "contact"]) {
     assert.ok(document.getElementById(id), `Missing #${id}`);
   }

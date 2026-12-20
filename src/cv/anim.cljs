@@ -8,7 +8,17 @@
   (when (exists? js/IntersectionObserver)
     (js/IntersectionObserver. f (clj->js options))))
 
+(defn- update-progress! []
+  (when-let [bar (js/document.querySelector ".nav-progress-bar")]
+    (let [doc (.-documentElement js/document)
+          max (- (.-scrollHeight doc) (.-clientHeight doc))
+          y (.-scrollY js/window)
+          pct (if (pos? max) (* 100 (/ y max)) 0)]
+      (set! (.-width (.-style bar)) (str pct "%")))))
+
 (defn setup! []
+  (.addEventListener js/window "scroll" update-progress! #js {:passive true})
+  (update-progress!)
   (when (exists? js/IntersectionObserver)
     (let [reveal (make-observer
                   (fn [entries observer]
@@ -44,11 +54,14 @@
       (reset! observers
               {:reveal reveal :bars bars :nav nav
                :flip (make-observer
-                      (fn [entries _]
+                      (fn [entries observer]
                         (doseq [entry (array-seq entries)]
-                          (.toggle (.-classList (.-target entry)) "is-flipped"
-                                   (.-isIntersecting entry))))
-                      {:threshold 0 :rootMargin "-30% 0px -30% 0px"})}))))
+                          (let [target (.-target entry)]
+                            (when (and (.-isIntersecting entry)
+                                       (not (.contains (.-classList target) "is-manual")))
+                              (.add (.-classList target) "is-flipped")
+                              (.unobserve observer target)))))
+                      {:threshold 0 :rootMargin "0px 0px -55% 0px"})}))))
 
 (defn scan!
   "Observes any newly rendered .reveal, .skill-bars, section[id], and .flip-card nodes.
