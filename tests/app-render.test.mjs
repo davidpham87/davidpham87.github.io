@@ -6,9 +6,10 @@ import { JSDOM } from "jsdom";
 const root = new URL("../", import.meta.url);
 
 async function bootApp() {
-  const [html, bundle] = await Promise.all([
+  const [html, bundle, vizBundle] = await Promise.all([
     readFile(new URL("index.html", root), "utf8"),
     readFile(new URL("js/app/main.js", root), "utf8"),
+    readFile(new URL("js/app/viz.js", root), "utf8"),
   ]);
 
   // Strip the app script tag; the bundle is evaluated manually after mocks are in place.
@@ -68,8 +69,29 @@ async function bootApp() {
 
   window.eval(bundle);
 
+  // The heavy 3D viz (three.js background + Cosmograph graph) is code-split into
+  // js/app/viz.js and fetched on demand via shadow.loader. jsdom has no WebGL and
+  // cannot fetch it over the network, so serve it from disk through the loader and
+  // neutralize the loader bookkeeping hooks (the module is eval'd manually here).
+  // The loader is closure-scoped; reach it through the exposed $APP namespace.
+  const loader =
+    (window.$APP && window.$APP.cv && window.$APP.cv.viz && window.$APP.cv.viz["goog$module$shadow$loader"]) ||
+    (window.shadow && window.shadow.loader);
+  if (loader) {
+    loader.set_load_start = () => {};
+    loader.set_loaded = () => {};
+    loader.load = () => {
+      window.eval(vizBundle);
+      return Promise.resolve();
+    };
+  }
+
   const deadline = Date.now() + 5000;
-  while (window.document.querySelectorAll(".timeline-company").length < 8 && Date.now() < deadline) {
+  while (
+    (window.document.querySelectorAll(".timeline-company").length < 8 ||
+      window.document.querySelectorAll(".cosmograph-shell").length < 1) &&
+    Date.now() < deadline
+  ) {
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
 
