@@ -1,6 +1,6 @@
 node_modules/
 target/
 .shadow-cljs/
-js/app/cljs-runtime/
-js/app/manifest.edn
+# Built by the GitHub Actions deploy workflow (npm run build) — not committed.
+js/app/
 *.log
