@@ -4,14 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "generate": "node scripts/generate-cv.mjs",
     "embeddings": "node scripts/generate-embeddings.mjs",
     "sync-vendor": "node scripts/sync-vendor.mjs",
+    "build": "npm run generate && npm run sync-vendor",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check js/modern.js && node --check js/embedding-map.js && node --check scripts/embedding-lib.mjs && node --check scripts/generate-embeddings.mjs && node --check scripts/sync-vendor.mjs && node --test tests/*.test.mjs"
+    "check": "node --check js/modern.js && node --check js/settings.js && node --check js/embedding-map.js && node --check scripts/cv-schema.mjs && node --check scripts/embedding-lib.mjs && node --check scripts/generate-cv.mjs && node --check scripts/generate-embeddings.mjs && node --check scripts/sync-vendor.mjs && node --test tests/*.test.mjs"
   },
   "devDependencies": {
     "@huggingface/transformers": "4.3.2",
     "esbuild": "0.28.2",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "umap-js": "1.4.0"
   }
 }

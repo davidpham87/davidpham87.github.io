@@ -1,17 +1,24 @@
 {
-  "version": 1,
+  "version": 2,
   "model": "EmbeddingGemma 2",
   "modelId": "google/embeddinggemma-2",
   "onnxModelId": "onnx-community/embeddinggemma-2-ONNX",
-  "dimension": 128,
-  "dtype": "q4",
+  "dimension": 256,
+  "dtype": "int8",
+  "modelDtype": "q4",
+  "quantization": "symmetric-per-vector",
   "prompt": "task: clustering | query:",
-  "projection": "Three-component PCA, L2-normalized onto a unit sphere",
-  "explainedVariance": [
-    0.14716,
-    0.12023,
-    0.08892
-  ],
+  "projection": "UMAP (3D, cosine), L2-normalized onto a unit sphere",
+  "umap": {
+    "nComponents": 3,
+    "nNeighbors": 8,
+    "nEpochs": 300,
+    "minDist": 0.15,
+    "spread": 1,
+    "randomState": 42,
+    "metric": "cosine"
+  },
+  "autoload": true,
   "cache": "data/embedding-cache.json",
   "nodes": [
     {
@@ -24,11 +31,11 @@
       "logo": "images/companies/vontobel.png",
       "fullName": "Vontobel Asset Management",
       "position": [
-        -0.808805,
-        -0.17264,
-        0.562166
+        -0.891797,
+        0.352603,
+        -0.283495
       ],
-      "embeddingHash": "6b9bb60a86c172fa01b8191227d0a9cf63c261215b1d9a89beb8c5248625f420"
+      "embeddingHash": "c9a32f1fd9284d674043a1c1bed5c03ef3c9966657325c6c86ad64a3ca241125"
     },
     {
       "id": "company:zurcherkantonalbank",
@@ -40,11 +47,11 @@
       "logo": "images/companies/zkb.svg",
       "fullName": "Zürcherkantonalbank",
       "position": [
-        -0.511739,
-        -0.469091,
-        0.719776
+        -0.910683,
+        0.314077,
+        -0.26835
       ],
-      "embeddingHash": "e8ef1d4d7bfcbb480fc5108e73d8a535338d81b393d87b1a8390b4fcd0a2a3fb"
+      "embeddingHash": "5bf46d296817d4997f7519e125e498ca96a7c2aa58f4ff49d0fbcc58af356d9c"
     },
     {
       "id": "company:swiss-national-bank",
@@ -56,11 +63,11 @@
       "logo": "images/companies/snb.png",
       "fullName": "Swiss National Bank",
       "position": [
-        -0.715985,
-        -0.631316,
-        0.298004
+        -0.900485,
+        0.391539,
+        -0.18927
       ],
-      "embeddingHash": "bb2a7abce05859894f203a74e440a8cd5a6b6ba1e5c28ce66cee31645ad9f756"
+      "embeddingHash": "5828188f6dddc6f7cee2faa4093940de1bfbd2a8c1dbc9f5dcca65062d5ad49a"
     },
     {
       "id": "company:winton-capital-management",
@@ -72,27 +79,27 @@
       "logo": "images/companies/winton.png",
       "fullName": "Winton Capital Management",
       "position": [
-        -0.586363,
-        -0.798272,
-        0.137625
+        -0.907169,
+        0.353041,
+        -0.228924
       ],
-      "embeddingHash": "755b7399c0d03a947e6b658dc92156448d35a134262e82a1ea96884361781e89"
+      "embeddingHash": "573637c46adfa43d5e7f666fb2ef354880942452fc7ff489caeeee3ec8c276fd"
     },
     {
-      "id": "company:ethz",
+      "id": "company:eth-zurich",
       "label": "ETH Zurich",
       "type": "company",
       "group": "Professional experience",
       "description": "Research Assistant. R, xml, xPath, gglot2, regression analysis, parallel computations. Provided market information on home appliances and real estate for senior researchers. Created web scrappers with R to automatically collect online data on real estate and several online databases.",
-      "url": "http://www.econ.ethz.ch",
+      "url": "https://www.ethz.ch/",
       "logo": "images/companies/ethz.png",
-      "fullName": "ETHZ",
+      "fullName": "ETH Zürich",
       "position": [
-        -0.72835,
-        -0.076838,
-        -0.680883
+        -0.891164,
+        0.443998,
+        -0.093238
       ],
-      "embeddingHash": "4875d5df51afceeea27b864fb882becde2d9628f88d1e5fb8462a035730db09a"
+      "embeddingHash": "28a0b26af3860fe33d4d72ee900b0a2dbbe580a2ee62d80cc1af0f1b10d94f57"
     },
     {
       "id": "company:ubs-investment-banking",
@@ -104,11 +111,11 @@
       "logo": "images/companies/ubs.png",
       "fullName": "UBS - Investment Banking",
       "position": [
-        -0.704341,
-        -0.559962,
-        0.436287
+        -0.936224,
+        0.303261,
+        -0.177534
       ],
-      "embeddingHash": "88dfec1f266ca65148da588d24064f638628ea82f711dadcce07ce4da14e19a5"
+      "embeddingHash": "1e611052566103415504f1acbebf79dc5d23fb8abe63eeb45ffdd47adf899163"
     },
     {
       "id": "company:lombard-odier",
@@ -120,11 +127,11 @@
       "logo": "images/companies/lombard-odier.png",
       "fullName": "Lombard Odier",
       "position": [
-        -0.592773,
-        -0.27416,
-        0.757269
+        -0.936098,
+        0.291684,
+        -0.196573
       ],
-      "embeddingHash": "62eb5e429db5930b663ca3746da33f46d19ffe59951f51a1038c616ea998648f"
+      "embeddingHash": "bfc0ba25c07dd4ca0363e7268c7c1527c5ff7acfa786f771a3ab75fde8902430"
     },
     {
       "id": "company:deutsche-bank",
@@ -136,59 +143,139 @@
       "logo": "images/companies/deutsche-bank.png",
       "fullName": "Deutsche Bank",
       "position": [
-        -0.257812,
-        -0.259879,
-        0.930589
+        -0.933964,
+        0.31183,
+        -0.174564
       ],
-      "embeddingHash": "f34dcf554adfc866ef4afdeba43bbd5923f63cfdc53f1f313d68187f74c30dc4"
+      "embeddingHash": "e4380de86455bc47094da4cf6b2b1a9ba668ea9fc5278258738954129461dab0"
     },
     {
       "id": "education:eth-zurich",
       "label": "ETH Zürich",
       "type": "education",
       "group": "Education",
-      "description": "MSc in Applied Mathematics. Focus in macroeconomics and statistics. Thesis in deep reinforcement learning at Disney with Tensorflow. Degree completed while working four days a week at ZKB.",
+      "description": "MSc in Applied Mathematics. Focus in macroeconomics and statistics. Thesis in deep reinforcement learning at Disney with Tensorflow. Degree completed while working four days a week at ZKB. 5.2/6, 86%",
       "url": "https://www.ethz.ch/",
       "image": "images/ethz.png",
       "fullName": "ETH Zürich",
       "position": [
-        -0.14464,
-        -0.989473,
-        -0.004778
+        -0.888452,
+        0.457826,
+        -0.03237
       ],
-      "embeddingHash": "e5f8ee88fa4a44adcbabd18a7166cf2b8091c05d4443d2a206f668a0a5026c61"
+      "embeddingHash": "f8796982936787c8456248d8ec3507246ce259f962d38fad6f1fc54460b1b0f5"
     },
     {
       "id": "education:university-of-montreal",
       "label": "University of Montreal",
       "type": "education",
       "group": "Education",
-      "description": "MSc in Mathematics. Lectures at HEC, McGill and Concordia.Thesis in statistics (Copulae) at ETHZ.",
+      "description": "MSc in Mathematics. Lectures at HEC, McGill and Concordia. Thesis in statistics (Copulae) at ETHZ. 4.1/4.3, 95%",
       "url": "http://www.umontreal.ca",
       "image": "images/udem.jpg",
       "fullName": "University of Montreal",
       "position": [
-        0.155491,
-        -0.770253,
-        -0.618492
+        -0.923026,
+        0.372918,
+        0.094632
       ],
-      "embeddingHash": "29636a9e8e13fae138fd9038471c4566cd5cfcb6284ef37d368d77f643fa6b3f"
+      "embeddingHash": "f02691a3aff41a1e206b0a22c1c228edf6664b7c0ad0ab52a7931ed98c877d4e"
     },
     {
       "id": "education:epfl",
       "label": "EPFL",
       "type": "education",
       "group": "Education",
-      "description": "BSc in Mathematics. Focus on numerical analysis and probability.",
+      "description": "BSc in Mathematics. Focus on numerical analysis and probability. 5.41/6, 90% (3rd year)",
       "url": "http://www.epfl.ch/",
       "image": "images/epfl.jpg",
       "fullName": "EPFL",
       "position": [
-        0.070097,
-        -0.878975,
-        -0.471689
+        -0.946985,
+        0.318689,
+        0.040708
       ],
-      "embeddingHash": "caaa8483a266c8c745a25850916fc8daa849303f7d3f99523a34b1701a2a283f"
+      "embeddingHash": "82f255efe85f35d761b3c1bf8a64025d86b5bee2224718803e1f5e7f1331eb51"
+    },
+    {
+      "id": "education:credential-cfa-level-one",
+      "label": "CFA, Level 1",
+      "type": "education",
+      "group": "Certifications",
+      "description": "CFA, Level 1. CFA. Completion of level one of the CFA program.",
+      "url": "https://www.cfainstitute.org/en/programs/cfa",
+      "verificationUrl": null,
+      "fullName": "CFA, Level 1",
+      "position": [
+        -0.9211,
+        0.384053,
+        -0.063868
+      ],
+      "embeddingHash": "aa88dbeafb96a0e6d96f2ff5aa5b494ad302e892d23ec595ac3df7ffe6db269c"
+    },
+    {
+      "id": "education:credential-udacity-machinelearning",
+      "label": "Machine Learning Nanodegree",
+      "type": "education",
+      "group": "Certifications",
+      "description": "Machine Learning Nanodegree. Udacity. Completion of lectures in machine learning, covering supervised, unsupervised and classical reinforcement learning. Capstone project in application of deep learning models in time series classification. Github repository",
+      "url": "https://www.udacity.com/course/machine-learning-engineer-nanodegree--nd009t",
+      "verificationUrl": "https://confirm.udacity.com/RQDM5LKG",
+      "fullName": "Machine Learning Nanodegree",
+      "position": [
+        -0.958113,
+        0.080905,
+        -0.274725
+      ],
+      "embeddingHash": "6be4d1bb5452faf1da7528edbec49f23f4c201bf7d54ffdc059304b216091325"
+    },
+    {
+      "id": "education:credential-udacity-deeplearning",
+      "label": "Deep Learning Nanodegree",
+      "type": "education",
+      "group": "Certifications",
+      "description": "Deep Learning Nanodegree. Udacity. Completion of 5 lectures in deep learning. Github repository",
+      "url": "https://www.udacity.com/course/deep-learning-nanodegree--nd101",
+      "verificationUrl": "https://confirm.udacity.com/VE6KKGFD",
+      "fullName": "Deep Learning Nanodegree",
+      "position": [
+        -0.973118,
+        0.087088,
+        -0.213208
+      ],
+      "embeddingHash": "b82aa3558441a244bac5cdfffa2673d5da26dbce1a3a3e1b10122eb828df6a2b"
+    },
+    {
+      "id": "education:credential-coursera-deeplearning",
+      "label": "deeplearning.ai",
+      "type": "education",
+      "group": "Certifications",
+      "description": "deeplearning.ai. Coursera. Completion of 5 courses in deep learning.",
+      "url": "https://www.deeplearning.ai/deep-learning-specialization/",
+      "verificationUrl": "https://coursera.org/verify/specialization/SV3CW5LCJK7T",
+      "fullName": "deeplearning.ai",
+      "position": [
+        -0.944577,
+        0.199565,
+        -0.26067
+      ],
+      "embeddingHash": "099836eb119bd694e107bb49487d5505a22b39cf970d6ab096f00bb77cf0a0b5"
+    },
+    {
+      "id": "education:credential-coursera-jhu",
+      "label": "Data Science Specialization",
+      "type": "education",
+      "group": "Certifications",
+      "description": "Data Science Specialization. Coursera. Completion of 9 lectures and a capstone project on applied statistics and R.",
+      "url": "http://jhudatascience.org/",
+      "verificationUrl": "https://www.coursera.org/account/accomplishments/specialization/HFXN4M9NZ6VQ",
+      "fullName": "Data Science Specialization",
+      "position": [
+        -0.944664,
+        0.271095,
+        -0.18471
+      ],
+      "embeddingHash": "410db85e33bc06d7e77aafd31def1a877cec6da7bb011329fd35b3287c5d3338"
     },
     {
       "id": "skill:data-analysis:mathematics",
@@ -197,11 +284,11 @@
       "group": "Data Analysis",
       "description": "This is most elegant and timeless skill I had the chance to culture. Thanks to my passion, I learned how to prove statements, construct counter-example, improve existing solutions and vulgarizing concepts. It also comes with an additional benefits of learning the Greek alphabet and not being afraid of formulas anymore. The downside is, as most mathematicians, I lost my ability to do simple arithmetic.",
       "position": [
-        0.026543,
-        -0.926422,
-        -0.37555
+        -0.971186,
+        0.232035,
+        -0.054385
       ],
-      "embeddingHash": "3f4bffce86f923554a27d33101ef7c00e739bf98d4692029ca0c24ab6b12fb0f"
+      "embeddingHash": "64ce135441b383c1aeaa54d102b36ae1ac7b7d99b5577243ad1e2425fe0c181f"
     },
     {
       "id": "skill:data-analysis:statistics",
@@ -210,11 +297,11 @@
       "group": "Data Analysis",
       "description": "With software engineering, this is the skills I developed late in my studies. It required a wonderful teacher in mathematical statistics for me to appreciate it. I completed a second master at ETH to solidify my basis in traditional statistics.",
       "position": [
-        -0.018217,
-        -0.983586,
-        -0.17952
+        -0.935666,
+        0.341714,
+        -0.08809
       ],
-      "embeddingHash": "25a76eeedb496d43a787545e6d3713e41301559b676507adf462d84bad63244b"
+      "embeddingHash": "c4fa0b12b06b6035dfe2da15603822b7e8e5c80256be32e683cca99339d21dfc"
     },
     {
       "id": "skill:data-analysis:machine-learning",
@@ -223,11 +310,11 @@
       "group": "Data Analysis",
       "description": "This discipline is an interesting crossing betwen statistics, mathematics and programming. In contrast to statistics, we are more interested in the predictive power than parameter inference. The field created its own vocabulary for its application: supervised, unsupervised, reinforcement and deep learning. One project I really liked in the field was a personal project on artistic style transfer using deep learning. The aim was to combine two pictures, a content and a style picture, to create a new image which would keep the characteristic of both. My aim was to develop a general algorithm which could cope with any style and any content. In order to complete the project, I used Google TPUs with all the attached requirements (data serialization, cloud storage and computing).",
       "position": [
-        -0.082389,
-        -0.22541,
-        -0.970774
+        -0.986759,
+        0.014272,
+        -0.161562
       ],
-      "embeddingHash": "84c9e0d83e597daed5854b3ef092b7ca0219ea4c2fc896134f6c31c8824c2ef6"
+      "embeddingHash": "532a3884f508cc3da7a16235a582f929542118d70d6a33c90032770ac3b38e3a"
     },
     {
       "id": "skill:languages:french",
@@ -236,11 +323,11 @@
       "group": "Languages",
       "description": "Mother tongue",
       "position": [
-        0.885578,
-        0.298024,
-        -0.356278
+        -0.609622,
+        0.667907,
+        0.426921
       ],
-      "embeddingHash": "8324fa14adc511632dd7bc4160aadbe17bcdf16dbfa3712701f126a6bb527e5d"
+      "embeddingHash": "733fc7fe580a04d5dadd6a4083a788c0753a78c85b9892c45b4e1d8b0af018bc"
     },
     {
       "id": "skill:languages:english",
@@ -249,11 +336,11 @@
       "group": "Languages",
       "description": "TOEFL (107/120 in 2009). I have been working since 2012 in English speaking environments.",
       "position": [
-        0.888379,
-        0.439388,
-        -0.133122
+        -0.749637,
+        0.611512,
+        0.253175
       ],
-      "embeddingHash": "724ce2b815a0b9bbaed5e479546702a357650a16a2885c541c29935e3e858946"
+      "embeddingHash": "666252db02af16ec08fed650bfaa858cc2ed4d4a255553ea85de5f898537f2fd"
     },
     {
       "id": "skill:languages:german",
@@ -262,11 +349,11 @@
       "group": "Languages",
       "description": "Zwei sprachige Matura auf Deutsch (2007). I have been living in Zurich since 2012. I worked at the SNB for 8 months and the ZKB for 2.5 years, where the main working language is (Swiss) German.",
       "position": [
-        0.29029,
-        -0.885283,
-        0.363325
+        -0.829708,
+        0.541035,
+        0.137352
       ],
-      "embeddingHash": "db1223b158836869b058f77fee90ba3474bc1898d0116cf0ec6477d6da88e09f"
+      "embeddingHash": "59c9c715a44b8f61ab796ac2e502db57b7442d7b8eedd1d486a8ab55d3747dfc"
     },
     {
       "id": "skill:languages:vietnamese",
@@ -275,11 +362,11 @@
       "group": "Languages",
       "description": "Spoken, but hardly practiced outside informal situations.",
       "position": [
-        0.956716,
-        0.25725,
-        -0.136078
+        -0.668616,
+        0.686093,
+        0.286755
       ],
-      "embeddingHash": "438d444cf3b8e3ced5bdb8b544fce273cd803e4d949645cbfd89cf0bcaa9a527"
+      "embeddingHash": "573183480f2bade9131dbe788fd972aa4259706baf10bb8d6b10f9fd98b592f2"
     },
     {
       "id": "skill:personality:authentic",
@@ -288,11 +375,11 @@
       "group": "Personality",
       "description": "I am a really bad poker player, because I say what I mean and I mean I say. Some would qualify me as a simple person, but by holding true to my values, I can enjoy solving problems and focusing on them. I hence value truth, fairness and integrity.",
       "position": [
-        0.883041,
-        -0.092264,
-        0.460136
+        -0.272688,
+        0.8017,
+        0.531901
       ],
-      "embeddingHash": "d72d44bd63eadbae0939b6cd6b5bee5d9960dcf3f548c75f60f024ae1c1592ad"
+      "embeddingHash": "1e3deb1167bdb09e550d9fcf463ca3fe10ee64e6797d72ddcd667b69b3ce7fdd"
     },
     {
       "id": "skill:personality:helpful",
@@ -301,11 +388,11 @@
       "group": "Personality",
       "description": "I care about those who are near to me: my family, my colleagues, my friends. I try my best to support them in every action I take. I believe taking care of others is meaningful way of reaching our goal.",
       "position": [
-        0.948881,
-        0.060343,
-        0.309812
+        -0.6096,
+        0.626291,
+        0.48595
       ],
-      "embeddingHash": "d017fe894fd1c1283c107382732a026f4b76e63aa06158b0c52a93a35719dfb3"
+      "embeddingHash": "fb27b03d1ab13d3c7a93da4e8762db1410d6489dfa93e41dcc6b2ca7e565bb35"
     },
     {
       "id": "skill:personality:sound",
@@ -314,11 +401,11 @@
       "group": "Personality",
       "description": "This might be the most controversial qualifier. Nevertheless, I think it is important, now more than ever, for individuals to have opinions and be able to defend them, while being able to discuss and change their judgments. The speed at which information travels is faster than ever, and many platforms as well as influential personalities publicly support alternative facts. This situation requires individuals with critical thinking and able to defend their point of views are more needed than ever.",
       "position": [
-        0.967599,
-        0.064063,
-        0.244228
+        -0.36541,
+        0.832146,
+        0.417143
       ],
-      "embeddingHash": "2d5bbcaed1ca9eed6c8e549e8cc6aa6954568a631e6a73fc26740275a147c186"
+      "embeddingHash": "3fcc870db1eaed847dd908c6f1a790605089f7cb0861d2e5cf42576e38665fcc"
     },
     {
       "id": "skill:software-engineering:languages",
@@ -327,11 +414,11 @@
       "group": "Software Engineering",
       "description": "I contributed professionally to projects in - Clojure, - Python, - Matlab, - R, - groovy/Java. These projects were mainly task automation or data analysis. This led me to learn a different skill set than the typical software engineer, as simplicity, modular code and speed of development are emphasized compared to other types of projects. I love writing code in Clojure as it drastically reduces accidental complexity.",
       "position": [
-        -0.20491,
-        0.90979,
-        0.360963
+        -0.804211,
+        0.531042,
+        -0.266906
       ],
-      "embeddingHash": "ae754861b4451b5d1cf2fbc565a41868a81757ef53a508c706c89921508c2b35"
+      "embeddingHash": "0d2df32143a3ff3da936d65fca4360bb917a03c1f97c6bdce8916ee36da25348"
     },
     {
       "id": "skill:software-engineering:functional-programming",
@@ -340,11 +427,11 @@
       "group": "Software Engineering",
       "description": "Again a controversial claim: I fully embrace the functional programming model and avoid the object-oriented paradigm as much as possible. It implies that even though I could use objects and classes, I use other mechanism in the programming language to achieve modularity, encapsulation and reusability. For example, in python, I use modules to create namespace and rely on collections.namedtuple or dictionaries for data container. This leads to much simpler and readable code. This video by Rich Hickey, creator of Clojure, will do a better job to support my view.",
       "position": [
-        -0.323371,
-        0.867047,
-        0.379026
+        -0.817073,
+        0.485536,
+        -0.310881
       ],
-      "embeddingHash": "2ce2ee0280ed2fdbe72b3ddf859724b76b38ccf9606e6eddffcb84b29b17db4b"
+      "embeddingHash": "ced980ff10899035619455f9912a0bb3f30d5067bf5e71828977ec5fae9c1331"
     },
     {
       "id": "skill:software-engineering:tools",
@@ -353,11 +440,11 @@
       "group": "Software Engineering",
       "description": "I mainly used emacs which allows me code in all programming language with a single text editor. Thanks to it, I am extremely happy whenever I have to write text/code as the shortcuts and the ability to configure the editor with elisp allows me to automate many tasks. Obviously, I love working in a linux environment with a command line terminal.",
       "position": [
-        -0.366179,
-        0.861488,
-        0.351782
+        -0.822471,
+        0.503451,
+        -0.264723
       ],
-      "embeddingHash": "875a404ba430d3708d595a004b414510e2f1f34e2b5a239811d92f087e9f5c87"
+      "embeddingHash": "e3e837f551dae52815a9ca4ab75b7ff2fd6bd616de1e83f6926ebbafea05ce29"
     },
     {
       "id": "skill:software-engineering:infrastructure",
@@ -366,11 +453,11 @@
       "group": "Software Engineering",
       "description": "I used and configured cloud virtual machines on with Google Cloud, AWS, Azure and Digital Ocean. The main purpose was to rent machines at discounted price to run deep learning models or to host webapps. I created scripts to launch and end the instances, and connected to the machines through ssh with emacs.",
       "position": [
-        -0.389691,
-        0.89972,
-        0.196582
+        -0.791268,
+        0.526817,
+        -0.310417
       ],
-      "embeddingHash": "a7eaea7bf20ca1997e60144095783bb629af29bfc005049a4d5284dce24b5ed8"
+      "embeddingHash": "a6cdf7b210c0a9b0ee992dc4833e77d3087a8cc3d19cd48f419ef9baccf6834b"
     },
     {
       "id": "skill:programming:r",
@@ -380,11 +467,11 @@
       "description": "data visualiazations, statistical learning and inference, reporting, webscrapper, data cleaning. Packages: ggplot2, data.table, simsalapar, parallel, plyr, reshape2, fasttime, xts, base::stats, magrittr, rmarkdown. Approximatively the level of the book Advanced R programming",
       "url": "http://adv-r.had.co.nz/",
       "position": [
-        -0.677562,
-        0.246183,
-        -0.693039
+        -0.888938,
+        0.444087,
+        -0.11214
       ],
-      "embeddingHash": "580b5826c6971a5eeaab9d8d871f1035f537ba836a29227931debdf337c4f11e"
+      "embeddingHash": "fb22e85d49793e0e86b393f7fff31875e6a87e1ff80ed8aef198cc369e00be6b"
     },
     {
       "id": "skill:programming:python",
@@ -394,11 +481,11 @@
       "description": "numerical computations and simulations, data wranging and cleaning, productivity enhancement, project Euler. Packages: pandas, numpy, sympy, nltk, re, os. Python for Data Analysis (McKimney) and CS212 from Udacity (taught by Peter Novig)",
       "url": "https://www.udacity.com/course/cs212",
       "position": [
-        -0.807561,
-        0.136321,
-        -0.573813
+        -0.873266,
+        0.480804,
+        -0.078963
       ],
-      "embeddingHash": "ffc55e96617f682ac7664bf540ab6f5a9cf75d76626bb3060831ef1ca37cf32f"
+      "embeddingHash": "5c208ec1fc7ca705d6696e3bd1f2be54520e888cd0c37ec5bc29330a974355f3"
     },
     {
       "id": "skill:programming:vba-excel",
@@ -408,11 +495,11 @@
       "description": "risk management, simulations though macro, speed up programs. Advanced Modelling in Finance using Excel and VBA by Jackson and Staunton",
       "url": "http://eu.wiley.com/WileyCDA/WileyTitle/productCd-0471499226.html",
       "position": [
-        -0.912374,
-        -0.058676,
-        0.40513
+        -0.902908,
+        0.389437,
+        -0.181922
       ],
-      "embeddingHash": "9f06122df15a513780598981f8e773094b01587ec7d3f3b9870c625e68192654"
+      "embeddingHash": "d9403c820e2ef6ec993ab65f356849f08ad1ac0b79cb82e478ed5012aa8cbbda"
     },
     {
       "id": "skill:programming:c",
@@ -422,11 +509,11 @@
       "description": "Speed up R code, project Euler. Packages: thrust, gmpxx, STL. Read and done most of the exercises of the books: C++ par la pratique and Programmation orientée objets en C++",
       "url": "http://www.ppur.org/produit/110/9782880745042/Programmation%20orientee%20objets%20en%20C++%20",
       "position": [
-        -0.633725,
-        0.52387,
-        -0.569169
+        -0.849656,
+        0.521705,
+        -0.076861
       ],
-      "embeddingHash": "142a42c9f9205c1ae3113643bc73f3e17f5ea12d7813d7013db13797ddca8527"
+      "embeddingHash": "d998a98d989a39e62ad63c541b4411aaaddfa42fcfc2b0a272e0eca51dea3a25"
     },
     {
       "id": "skill:programming:javascript",
@@ -436,11 +523,11 @@
       "description": "interactive data visualization. Interactive Data Visualization for the Web with Scott Murray",
       "url": "http://chimera.labs.oreilly.com/books/1230000000345",
       "position": [
-        -0.205917,
-        0.562461,
-        -0.800772
+        -0.877591,
+        0.455154,
+        -0.150559
       ],
-      "embeddingHash": "c2c734df6ae03c82a0d41ac350167422b6824080f2e1447dae1fc944fd4b7d1d"
+      "embeddingHash": "ee703f208e20d6e3f3fc6956ae23c1fd2dede33b75d79e48369c15d1f6c89f65"
     },
     {
       "id": "skill:programming:sql",
@@ -450,11 +537,11 @@
       "description": "Looking up data from in-house databases. Completed the tutorials of sqlzoo.net",
       "url": "http://sqlzoo.net/wiki/Main_Page",
       "position": [
-        -0.259278,
-        0.736475,
-        -0.624803
+        -0.845683,
+        0.513108,
+        -0.146765
       ],
-      "embeddingHash": "5e542b73af6cd2d7f02b4723f3428cddb2b28b283842454c02292f6222d23c6a"
+      "embeddingHash": "6a4c64dafb0ca6ab42464ee489a7071c779a0f6c234ee7ec0aac7fbd4be25af0"
     },
     {
       "id": "skill:programming:latex",
@@ -464,11 +551,11 @@
       "description": "Risk management reports, thesis, presentations on slides, cv. Ability to write all sorts of TeX documents in various format",
       "url": null,
       "position": [
-        -0.470022,
-        0.797353,
-        0.378559
+        -0.852125,
+        0.477741,
+        -0.21365
       ],
-      "embeddingHash": "f2cc8b8e703188b89dd4a82b4342375e5e7d02f6c6f93f7df1d23760739bacf9"
+      "embeddingHash": "384a424576f134cfacd4b7fbae699ef36b63ad8f35c50a08242a540b8193720c"
     },
     {
       "id": "skill:programming:clojure-script",
@@ -478,11 +565,11 @@
       "description": "Problems on hackerrank, katas from Living Clojure. Packages: ring, enlive, java, js. Read and digested several books (e.g. Clojure for the Brave and the True)",
       "url": "http://www.braveclojure.com/",
       "position": [
-        -0.175611,
-        0.975813,
-        -0.130189
+        -0.832875,
+        0.516071,
+        -0.199974
       ],
-      "embeddingHash": "57e6ab37baa64396c000d21fb978ebb1f7052c5d67cef26861a3663796f0e287"
+      "embeddingHash": "9f8cb22732d2124df7d0bb152a0f721782a2dc3dd5c741d6f23cc9c52461a79e"
     },
     {
       "id": "skill:programming:matlab",
@@ -492,11 +579,11 @@
       "description": "Experience with Matlab.",
       "url": null,
       "position": [
-        -0.297186,
-        0.819146,
-        -0.490591
+        -0.848364,
+        0.505463,
+        -0.157437
       ],
-      "embeddingHash": "9ac25e4237000e1a5f287729622bbca3be980279dd3f8a4b9a16b2f0a7b06591"
+      "embeddingHash": "486d02b4960390836252c76bdc25fb36aca436e0a262ae2f2027f6b37eef4dc9"
     },
     {
       "id": "skill:competency:ability-to-learn",
@@ -506,11 +593,11 @@
       "description": "By far, my best skill. I love to learn well and to use what I learn.",
       "level": 100,
       "position": [
-        0.963183,
-        0.003415,
-        0.268826
+        -0.342527,
+        0.684217,
+        0.643834
       ],
-      "embeddingHash": "fa702c79edb435486e4d331b5889f48e28602df1a7a3455131e8e0f16f8d2815"
+      "embeddingHash": "5c587154ae1fcc212e972569f5062bdf32b13a3bc73dcfcd12ad423aa5222c8a"
     },
     {
       "id": "skill:competency:perseverance",
@@ -520,11 +607,11 @@
       "description": "We are deemed to fail. However, we should learn from these failures. 'Ever tried. Ever failed. No matter. Try again. Fail again. Fail Better.'",
       "level": 100,
       "position": [
-        0.896327,
-        0.127568,
-        0.424647
+        -0.23634,
+        0.769887,
+        0.592805
       ],
-      "embeddingHash": "10a036e2e1a5514fdb70e00f852e5b6482711ce7b93e1407f949a363daf638fb"
+      "embeddingHash": "8b01b836de54ca95f53b49c42b5ba89e7105959fbe21b8668bce479e5d79280d"
     },
     {
       "id": "skill:competency:communication",
@@ -534,11 +621,11 @@
       "description": "The single skil I need in all situation. I love to engage my audience and to share ideas with my colleagues.",
       "level": 90,
       "position": [
-        0.887607,
-        0.052406,
-        0.457611
+        -0.499105,
+        0.814263,
+        0.296429
       ],
-      "embeddingHash": "a3b695eb573ab6a93c91a895ad886fa153e56d8fa682bd8bc34e7e5ae64ec438"
+      "embeddingHash": "a8774ee18773aba9a0abb5023e91626188d9831a31cc28e2574422baf4ba20f5"
     },
     {
       "id": "skill:competency:data-visualization",
@@ -548,11 +635,11 @@
       "description": "Experience with most libraries implementing the grammar of graphics. Leverage on javascript for interactivity.",
       "level": 90,
       "position": [
-        -0.371145,
-        0.858812,
-        -0.35312
+        -0.850695,
+        0.473282,
+        -0.228743
       ],
-      "embeddingHash": "24b6645bf550f4a3380159c978f8ddba354f4aaf7da0fde428c0f9e978b48f1e"
+      "embeddingHash": "5547c0a7260897840015bd5530aa72a95cdf97dd5219eaf6c0d15078cb813d62"
     },
     {
       "id": "skill:competency:statistics",
@@ -562,11 +649,11 @@
       "description": "Statistical inference, copula, hypothesis testing, model selection, regression, machine learning.",
       "level": 80,
       "position": [
-        0.358122,
-        -0.58571,
-        -0.727112
+        -0.992587,
+        -0.015555,
+        -0.120539
       ],
-      "embeddingHash": "967c4f077cd4eb8691f24b6135f4bf720a3949c7d2b184ae73f8b12b5d31b129"
+      "embeddingHash": "0b47125200b13d7616fc7fa03b996e20f8a1e20a44f6e5ac0467f8a4ca96e9d5"
     },
     {
       "id": "skill:competency:machine-learning",
@@ -576,11 +663,11 @@
       "description": "Studied supervised, unsupervised learning and played with many projects with deep learning.",
       "level": 80,
       "position": [
-        0.217996,
-        -0.581786,
-        -0.783583
+        -0.987694,
+        0.037684,
+        -0.151791
       ],
-      "embeddingHash": "12069215e4401e3979b5fa520af4c3a6da06c42d065b5f8899d88f78bab09e54"
+      "embeddingHash": "d05cdf7617599e63db4c390048968a8c244c3a29c970e6246ae32c267d659238"
     },
     {
       "id": "skill:competency:computer-science",
@@ -590,11 +677,11 @@
       "description": "Experience with scripting and functional languages, practice of FP, avoidance of mutable state (OOP) whenever possible.",
       "level": 70,
       "position": [
-        -0.051733,
-        0.905545,
-        0.421083
+        -0.819029,
+        0.500916,
+        -0.279776
       ],
-      "embeddingHash": "51db4744bb425015e4708c17b3310552176cfc69135cf76d272f978e79fb721a"
+      "embeddingHash": "c9776b0eab5a53d9f9015b0e6a53bdeed806e6f7079ada3ac376c5248c786dac"
     },
     {
       "id": "skill:competency:finance",
@@ -604,11 +691,11 @@
       "description": "Knoweldge of investments vehicules, derivatives pricing and their associated risks.",
       "level": 70,
       "position": [
-        0.237096,
-        -0.96811,
-        0.080922
+        -0.970108,
+        0.197143,
+        -0.141512
       ],
-      "embeddingHash": "3da0ef3dc603b7ba36beb17d12b51712f5cc47820c98fb20e6566d6b7bc69dd2"
+      "embeddingHash": "bebf312c0e218b5a1c42dc069ac4bc565b989565f9ac1236126933048b21e10f"
     },
     {
       "id": "skill:competency:mathematics",
@@ -618,11 +705,11 @@
       "description": "Calculus, probability, linear algebra, numerical analysis.",
       "level": 60,
       "position": [
-        0.243601,
-        -0.626799,
-        -0.740123
+        -0.994855,
+        0.088093,
+        -0.050038
       ],
-      "embeddingHash": "e70db66af721b7c9e4e9d8843b1da92b34fe1e2e9618ad9ee0ea278bec4942ad"
+      "embeddingHash": "9b75a4d1e07a59bc7b3e26c1c0cbb6cc7268bd771e00dba1757a0b8ce48e4a68"
     },
     {
       "id": "skill:competency:economics",
@@ -632,333 +719,368 @@
       "description": "Some understanding of micro- and macroeconomics, experience working in a central bank.",
       "level": 50,
       "position": [
-        0.339314,
-        -0.896115,
-        -0.286085
+        -0.98895,
+        0.124643,
+        -0.08026
       ],
-      "embeddingHash": "627353fa4aa5c559fa664b3ded17e709ff255627757d9b18c1fcdba89d10aaab"
+      "embeddingHash": "b2f37ea4a9f07e2a7123c1366afcc15a8e7e1c96da65c8d46da375f84e0064df"
     }
   ],
   "links": [
     {
+      "source": "education:credential-udacity-machinelearning",
+      "target": "education:credential-udacity-deeplearning",
+      "similarity": 0.9491
+    },
+    {
       "source": "skill:data-analysis:mathematics",
       "target": "skill:data-analysis:statistics",
-      "similarity": 0.9655
-    },
-    {
-      "source": "skill:programming:javascript",
-      "target": "skill:competency:data-visualization",
-      "similarity": 0.9573
-    },
-    {
-      "source": "skill:personality:authentic",
-      "target": "skill:personality:helpful",
-      "similarity": 0.9536
+      "similarity": 0.9362
     },
     {
       "source": "skill:personality:helpful",
       "target": "skill:competency:ability-to-learn",
-      "similarity": 0.9532
+      "similarity": 0.9313
     },
     {
-      "source": "company:swiss-national-bank",
-      "target": "company:ubs-investment-banking",
-      "similarity": 0.9523
+      "source": "education:credential-udacity-deeplearning",
+      "target": "education:credential-coursera-deeplearning",
+      "similarity": 0.9296
+    },
+    {
+      "source": "skill:programming:javascript",
+      "target": "skill:competency:data-visualization",
+      "similarity": 0.9288
     },
     {
       "source": "company:swiss-national-bank",
       "target": "company:winton-capital-management",
-      "similarity": 0.9519
+      "similarity": 0.9277
+    },
+    {
+      "source": "skill:personality:authentic",
+      "target": "skill:personality:helpful",
+      "similarity": 0.9259
+    },
+    {
+      "source": "company:swiss-national-bank",
+      "target": "company:ubs-investment-banking",
+      "similarity": 0.9233
+    },
+    {
+      "source": "skill:languages:french",
+      "target": "skill:languages:vietnamese",
+      "similarity": 0.9219
     },
     {
       "source": "skill:personality:authentic",
       "target": "skill:competency:ability-to-learn",
-      "similarity": 0.9519
+      "similarity": 0.9186
     },
     {
-      "source": "skill:languages:french",
-      "target": "skill:languages:vietnamese",
-      "similarity": 0.9515
+      "source": "company:winton-capital-management",
+      "target": "company:ubs-investment-banking",
+      "similarity": 0.9173
     },
     {
       "source": "skill:data-analysis:machine-learning",
       "target": "skill:competency:machine-learning",
-      "similarity": 0.9505
-    },
-    {
-      "source": "skill:competency:perseverance",
-      "target": "skill:competency:ability-to-learn",
-      "similarity": 0.9481
-    },
-    {
-      "source": "skill:competency:communication",
-      "target": "skill:competency:ability-to-learn",
-      "similarity": 0.9481
-    },
-    {
-      "source": "education:epfl",
-      "target": "skill:competency:mathematics",
-      "similarity": 0.9469
-    },
-    {
-      "source": "skill:competency:perseverance",
-      "target": "skill:personality:helpful",
-      "similarity": 0.9444
-    },
-    {
-      "source": "company:zurcherkantonalbank",
-      "target": "company:swiss-national-bank",
-      "similarity": 0.9437
+      "similarity": 0.9167
     },
     {
       "source": "skill:software-engineering:functional-programming",
       "target": "skill:competency:computer-science",
-      "similarity": 0.9411
+      "similarity": 0.914
     },
     {
-      "source": "skill:software-engineering:languages",
-      "target": "skill:software-engineering:tools",
-      "similarity": 0.9408
+      "source": "skill:competency:perseverance",
+      "target": "skill:personality:helpful",
+      "similarity": 0.9138
     },
     {
-      "source": "company:winton-capital-management",
-      "target": "education:eth-zurich",
-      "similarity": 0.94
+      "source": "skill:competency:perseverance",
+      "target": "skill:competency:ability-to-learn",
+      "similarity": 0.9135
     },
     {
-      "source": "company:ubs-investment-banking",
-      "target": "skill:programming:vba-excel",
-      "similarity": 0.939
-    },
-    {
-      "source": "company:lombard-odier",
-      "target": "company:swiss-national-bank",
-      "similarity": 0.9384
-    },
-    {
-      "source": "skill:software-engineering:languages",
-      "target": "skill:competency:computer-science",
-      "similarity": 0.9383
-    },
-    {
-      "source": "skill:programming:matlab",
-      "target": "skill:software-engineering:languages",
-      "similarity": 0.938
-    },
-    {
-      "source": "education:eth-zurich",
-      "target": "education:university-of-montreal",
-      "similarity": 0.937
-    },
-    {
-      "source": "company:zurcherkantonalbank",
-      "target": "company:winton-capital-management",
-      "similarity": 0.9369
-    },
-    {
-      "source": "skill:programming:vba-excel",
-      "target": "company:swiss-national-bank",
-      "similarity": 0.9368
+      "source": "education:credential-udacity-machinelearning",
+      "target": "skill:competency:machine-learning",
+      "similarity": 0.9134
     },
     {
       "source": "skill:data-analysis:mathematics",
       "target": "skill:competency:mathematics",
-      "similarity": 0.9364
+      "similarity": 0.9116
     },
     {
-      "source": "skill:competency:finance",
-      "target": "skill:competency:economics",
-      "similarity": 0.9357
+      "source": "skill:competency:communication",
+      "target": "skill:competency:ability-to-learn",
+      "similarity": 0.9108
     },
     {
-      "source": "skill:competency:machine-learning",
-      "target": "skill:competency:mathematics",
-      "similarity": 0.9355
+      "source": "skill:software-engineering:languages",
+      "target": "skill:competency:computer-science",
+      "similarity": 0.9103
     },
     {
       "source": "company:vontobel-asset-management",
       "target": "company:winton-capital-management",
-      "similarity": 0.9347
+      "similarity": 0.9095
     },
     {
-      "source": "skill:data-analysis:statistics",
-      "target": "education:eth-zurich",
-      "similarity": 0.9347
+      "source": "education:credential-coursera-deeplearning",
+      "target": "education:credential-coursera-jhu",
+      "similarity": 0.9091
     },
     {
-      "source": "skill:programming:clojure-script",
-      "target": "skill:software-engineering:languages",
-      "similarity": 0.9342
+      "source": "company:zurcherkantonalbank",
+      "target": "company:swiss-national-bank",
+      "similarity": 0.9086
     },
     {
-      "source": "skill:competency:economics",
-      "target": "skill:data-analysis:mathematics",
-      "similarity": 0.9341
-    },
-    {
-      "source": "skill:personality:sound",
-      "target": "skill:personality:authentic",
-      "similarity": 0.934
-    },
-    {
-      "source": "company:lombard-odier",
-      "target": "company:ubs-investment-banking",
-      "similarity": 0.9338
-    },
-    {
-      "source": "skill:competency:statistics",
-      "target": "skill:competency:mathematics",
-      "similarity": 0.9318
-    },
-    {
-      "source": "skill:languages:french",
-      "target": "skill:languages:english",
-      "similarity": 0.9314
-    },
-    {
-      "source": "skill:competency:statistics",
+      "source": "skill:competency:mathematics",
       "target": "skill:competency:machine-learning",
-      "similarity": 0.9313
+      "similarity": 0.9067
     },
     {
-      "source": "skill:competency:communication",
-      "target": "skill:personality:helpful",
-      "similarity": 0.9278
-    },
-    {
-      "source": "skill:software-engineering:functional-programming",
-      "target": "skill:software-engineering:languages",
-      "similarity": 0.9264
-    },
-    {
-      "source": "skill:personality:sound",
-      "target": "skill:competency:communication",
-      "similarity": 0.9257
-    },
-    {
-      "source": "skill:software-engineering:tools",
-      "target": "skill:competency:computer-science",
-      "similarity": 0.9251
-    },
-    {
-      "source": "skill:programming:python",
-      "target": "skill:programming:matlab",
-      "similarity": 0.9231
-    },
-    {
-      "source": "company:ethz",
-      "target": "skill:programming:r",
-      "similarity": 0.9212
-    },
-    {
-      "source": "skill:programming:sql",
-      "target": "skill:programming:matlab",
-      "similarity": 0.9201
-    },
-    {
-      "source": "skill:programming:latex",
-      "target": "skill:programming:matlab",
-      "similarity": 0.9199
-    },
-    {
-      "source": "skill:languages:english",
-      "target": "skill:languages:vietnamese",
-      "similarity": 0.9193
-    },
-    {
-      "source": "skill:competency:finance",
-      "target": "skill:competency:statistics",
-      "similarity": 0.9191
+      "source": "education:eth-zurich",
+      "target": "education:university-of-montreal",
+      "similarity": 0.9057
     },
     {
       "source": "education:university-of-montreal",
       "target": "education:epfl",
-      "similarity": 0.9179
+      "similarity": 0.9048
     },
     {
-      "source": "skill:software-engineering:infrastructure",
-      "target": "skill:software-engineering:languages",
-      "similarity": 0.9177
+      "source": "skill:software-engineering:languages",
+      "target": "skill:software-engineering:tools",
+      "similarity": 0.9043
     },
     {
-      "source": "skill:programming:clojure-script",
-      "target": "skill:software-engineering:functional-programming",
-      "similarity": 0.9174
-    },
-    {
-      "source": "skill:languages:german",
-      "target": "education:eth-zurich",
-      "similarity": 0.916
+      "source": "education:credential-coursera-jhu",
+      "target": "skill:data-analysis:statistics",
+      "similarity": 0.904
     },
     {
       "source": "skill:data-analysis:machine-learning",
+      "target": "education:credential-udacity-machinelearning",
+      "similarity": 0.9039
+    },
+    {
+      "source": "skill:competency:economics",
       "target": "skill:competency:mathematics",
-      "similarity": 0.9156
+      "similarity": 0.9025
+    },
+    {
+      "source": "education:eth-zurich",
+      "target": "skill:data-analysis:statistics",
+      "similarity": 0.9023
+    },
+    {
+      "source": "skill:programming:vba-excel",
+      "target": "company:ubs-investment-banking",
+      "similarity": 0.9007
+    },
+    {
+      "source": "skill:programming:matlab",
+      "target": "skill:software-engineering:languages",
+      "similarity": 0.8989
+    },
+    {
+      "source": "skill:competency:statistics",
+      "target": "skill:competency:mathematics",
+      "similarity": 0.898
+    },
+    {
+      "source": "skill:personality:sound",
+      "target": "skill:personality:helpful",
+      "similarity": 0.8973
+    },
+    {
+      "source": "skill:competency:finance",
+      "target": "skill:competency:economics",
+      "similarity": 0.8951
+    },
+    {
+      "source": "company:zurcherkantonalbank",
+      "target": "company:winton-capital-management",
+      "similarity": 0.8931
+    },
+    {
+      "source": "skill:personality:sound",
+      "target": "skill:personality:authentic",
+      "similarity": 0.893
+    },
+    {
+      "source": "skill:competency:communication",
+      "target": "skill:personality:helpful",
+      "similarity": 0.892
+    },
+    {
+      "source": "skill:competency:statistics",
+      "target": "skill:competency:machine-learning",
+      "similarity": 0.8912
+    },
+    {
+      "source": "company:lombard-odier",
+      "target": "company:ubs-investment-banking",
+      "similarity": 0.8882
+    },
+    {
+      "source": "company:eth-zurich",
+      "target": "skill:programming:r",
+      "similarity": 0.8868
+    },
+    {
+      "source": "skill:software-engineering:functional-programming",
+      "target": "skill:software-engineering:languages",
+      "similarity": 0.8866
+    },
+    {
+      "source": "skill:programming:clojure-script",
+      "target": "skill:software-engineering:languages",
+      "similarity": 0.8862
+    },
+    {
+      "source": "education:epfl",
+      "target": "skill:competency:mathematics",
+      "similarity": 0.8856
     },
     {
       "source": "skill:programming:r",
       "target": "skill:programming:python",
-      "similarity": 0.9153
+      "similarity": 0.8854
     },
     {
-      "source": "skill:competency:data-visualization",
-      "target": "skill:software-engineering:tools",
-      "similarity": 0.9145
+      "source": "skill:languages:french",
+      "target": "skill:languages:english",
+      "similarity": 0.8846
     },
     {
-      "source": "skill:software-engineering:infrastructure",
-      "target": "skill:software-engineering:tools",
-      "similarity": 0.9143
-    },
-    {
-      "source": "company:deutsche-bank",
-      "target": "company:lombard-odier",
-      "similarity": 0.9139
-    },
-    {
-      "source": "skill:programming:javascript",
+      "source": "skill:programming:sql",
       "target": "skill:programming:matlab",
-      "similarity": 0.9132
+      "similarity": 0.8836
+    },
+    {
+      "source": "skill:software-engineering:tools",
+      "target": "skill:competency:computer-science",
+      "similarity": 0.8833
+    },
+    {
+      "source": "company:lombard-odier",
+      "target": "company:swiss-national-bank",
+      "similarity": 0.8821
     },
     {
       "source": "skill:programming:c",
       "target": "skill:programming:r",
-      "similarity": 0.9105
+      "similarity": 0.8814
+    },
+    {
+      "source": "skill:programming:latex",
+      "target": "skill:programming:matlab",
+      "similarity": 0.8811
+    },
+    {
+      "source": "company:eth-zurich",
+      "target": "company:swiss-national-bank",
+      "similarity": 0.881
+    },
+    {
+      "source": "skill:languages:german",
+      "target": "education:eth-zurich",
+      "similarity": 0.8799
+    },
+    {
+      "source": "skill:programming:vba-excel",
+      "target": "company:swiss-national-bank",
+      "similarity": 0.8795
+    },
+    {
+      "source": "skill:programming:python",
+      "target": "skill:programming:matlab",
+      "similarity": 0.8791
+    },
+    {
+      "source": "skill:competency:finance",
+      "target": "skill:competency:mathematics",
+      "similarity": 0.879
+    },
+    {
+      "source": "skill:software-engineering:infrastructure",
+      "target": "skill:software-engineering:languages",
+      "similarity": 0.8781
     },
     {
       "source": "skill:programming:c",
       "target": "skill:programming:python",
-      "similarity": 0.9088
+      "similarity": 0.8769
     },
     {
-      "source": "company:vontobel-asset-management",
-      "target": "company:lombard-odier",
-      "similarity": 0.9087
+      "source": "skill:competency:data-visualization",
+      "target": "skill:software-engineering:languages",
+      "similarity": 0.8767
+    },
+    {
+      "source": "skill:software-engineering:infrastructure",
+      "target": "skill:software-engineering:tools",
+      "similarity": 0.8766
+    },
+    {
+      "source": "skill:languages:english",
+      "target": "skill:languages:vietnamese",
+      "similarity": 0.875
     },
     {
       "source": "skill:languages:german",
-      "target": "company:swiss-national-bank",
-      "similarity": 0.9063
+      "target": "skill:languages:english",
+      "similarity": 0.8738
     },
     {
-      "source": "skill:programming:latex",
-      "target": "skill:programming:clojure-script",
-      "similarity": 0.9061
+      "source": "company:vontobel-asset-management",
+      "target": "company:swiss-national-bank",
+      "similarity": 0.8728
+    },
+    {
+      "source": "skill:programming:javascript",
+      "target": "skill:programming:matlab",
+      "similarity": 0.8719
     },
     {
       "source": "company:deutsche-bank",
-      "target": "company:swiss-national-bank",
-      "similarity": 0.9048
+      "target": "company:lombard-odier",
+      "similarity": 0.8678
+    },
+    {
+      "source": "education:credential-cfa-level-one",
+      "target": "education:eth-zurich",
+      "similarity": 0.864
+    },
+    {
+      "source": "company:deutsche-bank",
+      "target": "company:ubs-investment-banking",
+      "similarity": 0.8639
+    },
+    {
+      "source": "education:credential-cfa-level-one",
+      "target": "education:credential-coursera-jhu",
+      "similarity": 0.8593
+    },
+    {
+      "source": "skill:programming:latex",
+      "target": "skill:programming:vba-excel",
+      "similarity": 0.851
+    },
+    {
+      "source": "skill:programming:clojure-script",
+      "target": "skill:programming:matlab",
+      "similarity": 0.8506
     },
     {
       "source": "skill:programming:sql",
-      "target": "skill:programming:clojure-script",
-      "similarity": 0.8977
-    },
-    {
-      "source": "company:ethz",
-      "target": "skill:programming:vba-excel",
-      "similarity": 0.888
+      "target": "skill:programming:javascript",
+      "similarity": 0.8501
     }
   ]
 }

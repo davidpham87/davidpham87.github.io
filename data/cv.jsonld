@@ -1,0 +1,306 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "David Pham",
+  "jobTitle": "Quantitative Analyst & Software Engineer",
+  "email": "davidpham87@gmail.com",
+  "url": "https://davidpham87.github.io/",
+  "description": "Mathematician by training, engineer by craft. I build statistical models, automate workflows, and craft interactive experiences — always with a focus on clarity, reliability, and impact.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Zurich, CH"
+  },
+  "sameAs": [
+    "https://ch.linkedin.com/in/davidpham87/",
+    "https://github.com/davidpham87",
+    "https://twitter.com/LittleFunnyGeek",
+    "http://littlegeekland.blogspot.com"
+  ],
+  "knowsAbout": [
+    "Mathematics",
+    "Statistics",
+    "Machine Learning",
+    "French",
+    "English",
+    "German",
+    "Vietnamese",
+    "Authentic",
+    "Helpful",
+    "Sound",
+    "Languages",
+    "Functional Programming",
+    "Tools",
+    "Infrastructure",
+    "R",
+    "Python",
+    "VBA/Excel",
+    "C++",
+    "javascript",
+    "SQL",
+    "LaTeX",
+    "Clojure(Script)",
+    "Matlab",
+    "Ability to Learn",
+    "Perseverance",
+    "Communication",
+    "Data Visualization",
+    "Statistics",
+    "Machine Learning",
+    "Computer Science",
+    "Finance",
+    "Mathematics",
+    "Economics"
+  ],
+  "worksFor": [
+    {
+      "@type": "OrganizationRole",
+      "roleName": "Quantitative Analyst",
+      "startDate": "2017-12",
+      "description": "Portfolio Management, Clojurescript, ReactJS, cloud deployment, statistical analysis, Matlab. Creation of the investment strategy of the Vescore Artificial Intelligence Fund. Creation of reports using web technologies, such as ReactJS, code splitting, dead code elimination and ClojureScript. Deployment of webapps using Microsoft Azure. Maintenance of actual investment strategies and products, including data quality control and assessment.",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Vontobel Asset Management",
+        "url": "http://www.vescore.com",
+        "location": "Zurich",
+        "logo": "images/companies/vontobel.png"
+      }
+    },
+    {
+      "@type": "OrganizationRole",
+      "roleName": "Senior Risk Engineer in Market Risk",
+      "startDate": "2015-03",
+      "description": "Risk management, python, R, software engineering, Front Arena. Software engineering for Market Risk. Automation of reporting tasks with Front Arena and python. Supported others risk managers with questions regarding statistics and quantitative finance. Introduction of markdown and pandoc for the documentation in our team.",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Zürcherkantonalbank",
+        "url": "http://www.zkb.ch",
+        "location": "Zurich",
+        "logo": "images/companies/zkb.svg"
+      },
+      "endDate": "2017-11"
+    },
+    {
+      "@type": "OrganizationRole",
+      "roleName": "Intern in Financial Market Analysis",
+      "startDate": "2014-07",
+      "description": "German, Bloomberg/Datastream, groovy/JVM, statistics, database management. Managed and developed the repository of data visualizations linked to financial markets. Automated and generated several daily/weekly reports through tight integration of Excel, Bloomberg, Datastream, Matlab, VBA, Java/groovy and R. Supported others economists/asset managers with questions regarding statistics, word, Bloomberg, Datastream and LaTeX. Created a convenient spreadsheet linking the result of the Bloomberg BDH function to R.",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Swiss National Bank",
+        "url": "http://www.snb.ch",
+        "location": "Zurich",
+        "logo": "images/companies/snb.png"
+      },
+      "endDate": "2015-02"
+    },
+    {
+      "@type": "OrganizationRole",
+      "roleName": "Quantitative Researcher, Assistant.",
+      "startDate": "2013-09",
+      "description": "Statistical methodology for developping trading systems, interactive visualizations. Large scale simulations of trend following trading algorithms. Creation of simulations in python with analysis in pandas and R. Acquisition and practice of Winton's scientific method in statistical researches in expected returns. Writing of python scripts for producing reports (in LaTeX). Production of interactive visualizations with D3.js for data quality control. Data analysis of businesses selling daily macroeconomics time series.",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Winton Capital Management",
+        "url": "http://www.wintoncapital.com",
+        "location": "Zurich",
+        "logo": "images/companies/winton.png"
+      },
+      "endDate": "2014-06"
+    },
+    {
+      "@type": "OrganizationRole",
+      "roleName": "Research Assistant",
+      "startDate": "2012-12",
+      "description": "R, xml, xPath, gglot2, regression analysis, parallel computations. Provided market information on home appliances and real estate for senior researchers. Created web scrappers with R to automatically collect online data on real estate and several online databases.",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "ETH Zürich",
+        "url": "https://www.ethz.ch/",
+        "location": "Zurich",
+        "logo": "images/companies/ethz.png"
+      },
+      "endDate": "2013-05"
+    },
+    {
+      "@type": "OrganizationRole",
+      "roleName": "Quantitative Risk Controller, Intern.",
+      "startDate": "2012-05",
+      "description": "Excel VBA, solving problem quantitatively, data analysis, automation skills. Reviewing exotic foreign exchange derivative products with special emphasis on risk management and numerical stability. Designed, programmed and automated tests in VBA (simulations) and R (plots) for multidimensional exotic derivatives. Documented, analyzed risks and certified 5 exotic foreign exchange derivatives.",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "UBS - Investment Banking",
+        "url": "http://www.ubs.com",
+        "location": "Zurich",
+        "logo": "images/companies/ubs.png"
+      },
+      "endDate": "2012-09"
+    },
+    {
+      "@type": "OrganizationRole",
+      "roleName": "Quantitative Risk Developer, Intern.",
+      "startDate": "2011-09",
+      "description": "Communication, creativity, reading and understanding code from other people, VBA. Redesigned the control on derivatives in Excel/VBA in the quantitative Risk Management Unit. Gain of 4 hours in weekly manual controls thanks to automation and of 90% on the software's execution time (25min to 2min). Developed a database in Access/SQL/VBA used by 5 seniors managers for their hiring processes.",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Lombard Odier",
+        "url": "http://www.lombardodier.com",
+        "location": "Geneva",
+        "logo": "images/companies/lombard-odier.png"
+      },
+      "endDate": "2011-12"
+    },
+    {
+      "@type": "OrganizationRole",
+      "roleName": "Business Operation Manager, Part-time.",
+      "startDate": "2008-07",
+      "description": "VBA, Excel, communication with other teams, flexibility. Responsible for the communication between two IT development teams. Gain of 10 hours in weekly manual control thanks to VBA",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Deutsche Bank",
+        "url": "http://www.db.com",
+        "location": "Geneva",
+        "logo": "images/companies/deutsche-bank.png"
+      },
+      "endDate": "2008-12"
+    }
+  ],
+  "alumniOf": [
+    {
+      "@type": "EducationalOrganization",
+      "name": "ETH Zürich",
+      "url": "https://www.ethz.ch/",
+      "location": "Zurich",
+      "logo": "images/companies/ethz.png"
+    },
+    {
+      "@type": "EducationalOrganization",
+      "name": "University of Montreal",
+      "url": "http://www.umontreal.ca",
+      "location": "Montreal, CA"
+    },
+    {
+      "@type": "EducationalOrganization",
+      "name": "EPFL",
+      "url": "http://www.epfl.ch/",
+      "location": "Lausanne, CH"
+    }
+  ],
+  "hasCredential": [
+    {
+      "@type": "EducationalOccupationalCredential",
+      "credentialCategory": "MSc in Applied Mathematics",
+      "about": "5.2/6, 86%. Focus in macroeconomics and statistics. Thesis in deep reinforcement learning at Disney with Tensorflow. Degree completed while working four days a week at ZKB.",
+      "startDate": "2014",
+      "recognizedBy": {
+        "@type": "EducationalOrganization",
+        "name": "ETH Zürich",
+        "url": "https://www.ethz.ch/",
+        "location": "Zurich",
+        "logo": "images/companies/ethz.png"
+      },
+      "endDate": "2017",
+      "image": "images/ethz.png",
+      "url": "https://www.ethz.ch/"
+    },
+    {
+      "@type": "EducationalOccupationalCredential",
+      "credentialCategory": "MSc in Mathematics",
+      "about": "4.1/4.3, 95%. Lectures at HEC, McGill and Concordia. Thesis in statistics (Copulae) at ETHZ.",
+      "startDate": "2010",
+      "recognizedBy": {
+        "@type": "EducationalOrganization",
+        "name": "University of Montreal",
+        "url": "http://www.umontreal.ca",
+        "location": "Montreal, CA"
+      },
+      "endDate": "2012",
+      "image": "images/udem.jpg",
+      "url": "http://www.umontreal.ca"
+    },
+    {
+      "@type": "EducationalOccupationalCredential",
+      "credentialCategory": "BSc in Mathematics",
+      "about": "5.41/6, 90% (3rd year). Focus on numerical analysis and probability.",
+      "startDate": "2007",
+      "recognizedBy": {
+        "@type": "EducationalOrganization",
+        "name": "EPFL",
+        "url": "http://www.epfl.ch/",
+        "location": "Lausanne, CH"
+      },
+      "endDate": "2010",
+      "image": "images/epfl.jpg",
+      "url": "http://www.epfl.ch/"
+    },
+    {
+      "@type": "EducationalOccupationalCredential",
+      "credentialCategory": "CFA, Level 1",
+      "about": "Completion of level one of the CFA program.",
+      "startDate": "2018",
+      "recognizedBy": {
+        "@type": "EducationalOrganization",
+        "name": "CFA Institute",
+        "url": "https://www.cfainstitute.org/"
+      },
+      "endDate": "2018",
+      "url": "https://www.cfainstitute.org/en/programs/cfa"
+    },
+    {
+      "@type": "EducationalOccupationalCredential",
+      "credentialCategory": "Machine Learning Nanodegree",
+      "about": "Completion of lectures in machine learning, covering supervised, unsupervised and classical reinforcement learning. Capstone project in application of deep learning models in time series classification. Github repository",
+      "startDate": "2018",
+      "recognizedBy": {
+        "@type": "EducationalOrganization",
+        "name": "Udacity",
+        "url": "https://www.udacity.com/"
+      },
+      "endDate": "2018",
+      "url": "https://www.udacity.com/course/machine-learning-engineer-nanodegree--nd009t",
+      "sameAs": "https://confirm.udacity.com/RQDM5LKG"
+    },
+    {
+      "@type": "EducationalOccupationalCredential",
+      "credentialCategory": "Deep Learning Nanodegree",
+      "about": "Completion of 5 lectures in deep learning. Github repository",
+      "startDate": "2018",
+      "recognizedBy": {
+        "@type": "EducationalOrganization",
+        "name": "Udacity",
+        "url": "https://www.udacity.com/"
+      },
+      "endDate": "2018",
+      "url": "https://www.udacity.com/course/deep-learning-nanodegree--nd101",
+      "sameAs": "https://confirm.udacity.com/VE6KKGFD"
+    },
+    {
+      "@type": "EducationalOccupationalCredential",
+      "credentialCategory": "deeplearning.ai",
+      "about": "Completion of 5 courses in deep learning.",
+      "startDate": "2018",
+      "recognizedBy": {
+        "@type": "EducationalOrganization",
+        "name": "deeplearning.ai",
+        "url": "https://www.deeplearning.ai/"
+      },
+      "endDate": "2018",
+      "url": "https://www.deeplearning.ai/deep-learning-specialization/",
+      "sameAs": "https://coursera.org/verify/specialization/SV3CW5LCJK7T"
+    },
+    {
+      "@type": "EducationalOccupationalCredential",
+      "credentialCategory": "Data Science Specialization",
+      "about": "Completion of 9 lectures and a capstone project on applied statistics and R.",
+      "startDate": "2014",
+      "recognizedBy": {
+        "@type": "EducationalOrganization",
+        "name": "Johns Hopkins University",
+        "url": "http://jhudatascience.org/",
+        "location": "Baltimore, US"
+      },
+      "endDate": "2014",
+      "url": "http://jhudatascience.org/",
+      "sameAs": "https://www.coursera.org/account/accomplishments/specialization/HFXN4M9NZ6VQ"
+    }
+  ]
+}

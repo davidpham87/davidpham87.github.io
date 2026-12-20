@@ -10,11 +10,13 @@ const TYPE_COLORS = {
   skill: "#2dd4bf",
 };
 
-const TYPE_HEX = {
-  company: 0x818cf8,
-  education: 0xfbbf24,
-  skill: 0x2dd4bf,
-};
+function themeTypeColors() {
+  const styles = getComputedStyle(document.documentElement);
+  return Object.fromEntries(Object.entries(TYPE_COLORS).map(([type, fallback]) => [
+    type,
+    styles.getPropertyValue(`--embedding-${type}`).trim() || fallback,
+  ]));
+}
 
 function normalizeSearch(value) {
   return String(value)
@@ -58,7 +60,7 @@ function roundedRect(context, x, y, width, height, radius) {
   context.fillRect(x, y, width, height);
 }
 
-export function mountEmbeddingMap(root, data) {
+export function mountEmbeddingMap(root, data, options = {}) {
   if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.links)) {
     throw new Error("Invalid embedding map data");
   }
@@ -85,7 +87,7 @@ export function mountEmbeddingMap(root, data) {
   const metaLeft = element("div", "embedding-meta");
   metaLeft.style.marginBottom = "0";
   metaLeft.style.justifyContent = "flex-start";
-  const cacheBadge = element("span", "embedding-cache-badge", `${data.model} · ${data.dimension}d · cached`);
+  const cacheBadge = element("span", "embedding-cache-badge", `${data.model} · ${data.dimension}d ${String(data.dtype).toUpperCase()} · cached`);
   cacheBadge.title = `${data.modelId} embeddings are precomputed and stored in ${data.cache}`;
   const metaNote = element("span", "embedding-meta-note", "Precomputed · no model download");
   metaLeft.append(cacheBadge, metaNote);
@@ -163,7 +165,7 @@ export function mountEmbeddingMap(root, data) {
   const placeholderText = element("p", null, `${nodes.length} nodes and ${data.links.length} semantic links. Drag to rotate, scroll to zoom, and select a point for details.`);
   const loadButton = element("button", "btn btn-primary embedding-load", "Load interactive 3D map");
   loadButton.type = "button";
-  const loadNote = element("small", null, "Three.js loads only on demand · embeddings are already cached");
+  const loadNote = element("small", null, options.autoload ? "Three.js loads near the viewport · embeddings are already cached" : "Three.js loads only on demand · embeddings are already cached");
   placeholder.append(placeholderTitle, placeholderText, loadButton, loadNote);
   const tooltip = element("div", "embedding-tooltip");
   tooltip.hidden = true;
@@ -192,7 +194,7 @@ export function mountEmbeddingMap(root, data) {
   layout.appendChild(sidebar);
   shell.appendChild(layout);
 
-  const footnote = element("p", "embedding-footnote", `${data.dimension}-dimensional ${data.model} vectors → three-component PCA → L2 normalization onto a sphere. Nearby points suggest semantic similarity; the 3D projection is approximate.`);
+  const footnote = element("p", "embedding-footnote", `${data.dimension}-dimensional ${data.model} vectors, cached as signed ${data.dtype} and dequantized for cosine similarity → seeded three-component UMAP → L2 normalization onto a sphere. Nearby points suggest semantic similarity; the 3D projection is approximate.`);
   shell.appendChild(footnote);
   root.appendChild(shell);
 
@@ -309,15 +311,16 @@ export function mountEmbeddingMap(root, data) {
     canvas.height = 128;
     const context = canvas.getContext("2d");
     const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gradient.addColorStop(0, `${color}cc`);
-    gradient.addColorStop(0.25, `${color}66`);
-    gradient.addColorStop(1, `${color}00`);
+    const hex = new THREE.Color(color).getHexString();
+    gradient.addColorStop(0, `#${hex}cc`);
+    gradient.addColorStop(0.25, `#${hex}66`);
+    gradient.addColorStop(1, `#${hex}00`);
     context.fillStyle = gradient;
     context.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(canvas);
   }
 
-  function makeLabelSprite(THREE, node) {
+  function makeLabelSprite(THREE, node, color) {
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
     const font = "600 28px Inter, Arial, sans-serif";
@@ -329,7 +332,7 @@ export function mountEmbeddingMap(root, data) {
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.fillStyle = "rgba(2, 6, 23, 0.9)";
-    context.strokeStyle = TYPE_COLORS[node.type] || TYPE_COLORS.skill;
+    context.strokeStyle = color;
     context.lineWidth = 2;
     roundedRect(context, 1, 1, canvas.width - 2, canvas.height - 2, 16);
     context.fill();
@@ -367,6 +370,7 @@ export function mountEmbeddingMap(root, data) {
       console.error(error);
       if (state.three) state.three.renderer.setAnimationLoop(null);
       state.three = null;
+      delete root.dataset.threeReady;
       updateActionStates();
       canvasWrap.classList.remove("is-loaded");
       canvasWrap.querySelectorAll("canvas").forEach((canvas) => canvas.remove());
@@ -383,6 +387,7 @@ export function mountEmbeddingMap(root, data) {
     const width = canvasWrap.clientWidth || 640;
     const height = canvasWrap.clientHeight || 540;
     const scene = new THREE.Scene();
+    const colors = themeTypeColors();
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(0, 0, 9.5);
 
@@ -418,7 +423,7 @@ export function mountEmbeddingMap(root, data) {
     const sphere = new THREE.Mesh(
       new THREE.SphereGeometry(radius, 36, 24),
       new THREE.MeshBasicMaterial({
-        color: 0x818cf8,
+        color: new THREE.Color(colors.company),
         wireframe: true,
         transparent: true,
         opacity: 0.13,
@@ -432,14 +437,14 @@ export function mountEmbeddingMap(root, data) {
     scene.add(linkGroup, nodeGroup);
     const nodeGeometry = new THREE.SphereGeometry(1, 18, 18);
     const glowTextures = Object.fromEntries(
-      Object.entries(TYPE_COLORS).map(([type, color]) => [type, makeGlowTexture(THREE, color)]),
+      Object.entries(colors).map(([type, color]) => [type, makeGlowTexture(THREE, color)]),
     );
     const nodeObjects = [];
 
     for (const node of nodes) {
       const position = new THREE.Vector3(...node.position).normalize().multiplyScalar(radius);
       const baseSize = node.type === "company" ? 0.105 : node.type === "education" ? 0.12 : 0.072;
-      const material = new THREE.MeshBasicMaterial({ color: TYPE_HEX[node.type] || TYPE_HEX.skill });
+      const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(colors[node.type] || colors.skill) });
       const mesh = new THREE.Mesh(nodeGeometry, material);
       mesh.position.copy(position);
       mesh.scale.setScalar(baseSize);
@@ -457,7 +462,7 @@ export function mountEmbeddingMap(root, data) {
       glow.scale.setScalar(baseSize * 6);
       nodeGroup.add(glow);
 
-      const label = makeLabelSprite(THREE, node);
+      const label = makeLabelSprite(THREE, node, colors[node.type] || colors.skill);
       label.position.copy(position).multiplyScalar(1.08);
       label.position.y += baseSize + 0.16;
       label.userData.normal = position.clone().normalize();
@@ -486,7 +491,8 @@ export function mountEmbeddingMap(root, data) {
       linkObjects.push(line);
     }
 
-    state.three = { THREE, scene, camera, renderer, controls, nodeObjects, linkObjects };
+    state.three = { THREE, scene, camera, renderer, controls, sphere, nodeGroup, nodeObjects, linkObjects };
+    root.dataset.threeReady = "true";
     updateActionStates();
     updateThreeVisibility();
 
@@ -622,9 +628,55 @@ export function mountEmbeddingMap(root, data) {
     });
   }
 
+  function refreshTheme() {
+    if (!state.three) return;
+    const { THREE, sphere, nodeGroup, nodeObjects } = state.three;
+    const colors = themeTypeColors();
+    sphere.material.color.set(colors.company);
+    for (const item of nodeObjects) {
+      const color = colors[item.node.type] || colors.skill;
+      item.mesh.material.color.set(color);
+      item.glow.material.map.dispose();
+      item.glow.material.map = makeGlowTexture(THREE, color);
+      item.glow.material.needsUpdate = true;
+      const label = makeLabelSprite(THREE, item.node, color);
+      label.position.copy(item.label.position);
+      label.scale.copy(item.label.scale);
+      label.userData.normal = item.label.userData.normal.clone();
+      label.visible = item.label.visible;
+      nodeGroup.remove(item.label);
+      item.label.material.map.dispose();
+      item.label.material.dispose();
+      nodeGroup.add(label);
+      item.label = label;
+    }
+    updateThreeVisibility();
+  }
+
+  let viewportObserver = null;
   loadButton.addEventListener("click", initializeThree);
+  window.addEventListener("cv:themechange", refreshTheme);
+  if (options.autoload && "IntersectionObserver" in window) {
+    viewportObserver = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      viewportObserver.disconnect();
+      viewportObserver = null;
+      initializeThree();
+    }, { rootMargin: "360px 0px" });
+    viewportObserver.observe(root);
+  }
   renderDetails();
   renderList();
   updateActionStates();
-  return { root, selectNode, applyFilters };
+  return {
+    root,
+    selectNode,
+    applyFilters,
+    initializeThree,
+    destroy() {
+      if (viewportObserver) viewportObserver.disconnect();
+      window.removeEventListener("cv:themechange", refreshTheme);
+      if (state.three) state.three.renderer.setAnimationLoop(null);
+    },
+  };
 }
