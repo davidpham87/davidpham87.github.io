@@ -223,6 +223,20 @@
         "Degree completed while working four days a week at [ZKB](http://www.zkb.ch)."
       ],
       "gpa": "5.2/6, 86%",
+      "grades": [
+        "Computational Statistics (6/6)",
+        "Regression (4.75/6)",
+        "Causality (5.75/6)",
+        "Quantitative Risk Management (5.5/6)",
+        "Time Series Analysis (5.25/6)",
+        "Multivariate Statistics (4.5/6)",
+        "Fundamental of Mathematical Statistics (4.5/6)",
+        "Economic Growth: Cycle and Policy (4.75/6)",
+        "Principle of Macroeconomics (5/6)",
+        "Principle of Microeconomics (4.5/6)",
+        "Advanced English for Academic Purposes (5.5/6)",
+        "Master's Thesis (5.25/6)"
+      ],
       "graduation-date": 2017,
       "key": "ethz",
       "location": "Zurich, CH",
@@ -236,6 +250,15 @@
         "Lectures at [HEC](http://www.hec.ca), [McGill](http://www.mcgill.ca) and [Concordia](http://www.concordia.ca/). Thesis in statistics (Copulae) at [ETHZ](www.ethz.ch)."
       ],
       "gpa": "4.1/4.3, 95%",
+      "grades": [
+        "Extreme Value Analysis (B+) (HEC 9198D)",
+        "Stochastic Differential Equations (A+) (CON 9379A)",
+        "Option Pricing Theory (A+) (MAT 6240)",
+        "Mathematical Finance (A-) (ACT 6230)",
+        "Advanced Probability II (A) (MAT 6717)",
+        "Mathematical Statistics I (A+) (MCG 9747C)",
+        "Mathematical Statistics II (A+) (MCG 9748C)"
+      ],
       "graduation-date": 2012,
       "key": "udem",
       "location": "Montreal, CA",
@@ -249,6 +272,25 @@
         "Focus on numerical analysis and probability."
       ],
       "gpa": "5.41/6, 90% (*3rd* year)",
+      "grades": [
+        "Advanced Probability (5/6)",
+        "Numerical Partial Differential Equations (6/6)",
+        "Correlation and Forecasting (6/6)",
+        "Finite Element Method (6/6)",
+        "Microeconomics and Game Theory (4.5/6)",
+        "Optimization Methods for Finance (4.5/6)",
+        "Measure Theory (4.5/6)",
+        "Functional Analysis (6/6)",
+        "Ordinary Differential Equations (6/6)",
+        "Numerical Analysis (5/6)",
+        "Optimization (4.5/6)",
+        "Probability and Statistics (5/6)",
+        "Analysis and Advanced Analysis (4.5/6)",
+        "Topology (5/6)",
+        "Linear Algebra (5/6)",
+        "Computer Sciences (5.5/6)",
+        "History of Mathematics (5.8/6)"
+      ],
       "graduation-date": 2010,
       "key": "epfl",
       "location": "Lausanne, CH",
@@ -262,6 +304,7 @@
       "description": [
         "Completion of level one of the CFA program."
       ],
+      "grades": [],
       "graduation-date": 2018,
       "key": "credential-cfa-level-one",
       "name": "CFA, Level 1",
@@ -275,6 +318,7 @@
         "Capstone project in application of deep learning models in time series classification.",
         "[Github repository](https://github.com/davidpham87/machine-learning)"
       ],
+      "grades": [],
       "graduation-date": 2018,
       "key": "credential-udacity-machinelearning",
       "name": "Machine Learning Nanodegree",
@@ -287,6 +331,7 @@
         "Completion of 5 lectures in deep learning.",
         "[Github repository](https://github.com/davidpham87/deep-learning)"
       ],
+      "grades": [],
       "graduation-date": 2018,
       "key": "credential-udacity-deeplearning",
       "name": "Deep Learning Nanodegree",
@@ -298,6 +343,7 @@
       "description": [
         "Completion of 5 courses in deep learning."
       ],
+      "grades": [],
       "graduation-date": 2018,
       "key": "credential-coursera-deeplearning",
       "name": "deeplearning.ai",
@@ -309,6 +355,7 @@
       "description": [
         "Completion of 9 lectures and a capstone project on applied statistics and [R](https://www.r-project.org/)."
       ],
+      "grades": [],
       "graduation-date": 2014,
       "key": "credential-coursera-jhu",
       "name": "Data Science Specialization",
@@ -1080,6 +1127,20 @@
         "item/tags": [
           "education",
           "ethz"
+        ],
+        "history/grades": [
+          "Computational Statistics (6/6)",
+          "Regression (4.75/6)",
+          "Causality (5.75/6)",
+          "Quantitative Risk Management (5.5/6)",
+          "Time Series Analysis (5.25/6)",
+          "Multivariate Statistics (4.5/6)",
+          "Fundamental of Mathematical Statistics (4.5/6)",
+          "Economic Growth: Cycle and Policy (4.75/6)",
+          "Principle of Macroeconomics (5/6)",
+          "Principle of Microeconomics (4.5/6)",
+          "Advanced English for Academic Purposes (5.5/6)",
+          "Master's Thesis (5.25/6)"
         ]
       },
       {
@@ -1100,6 +1161,15 @@
         "item/tags": [
           "education",
           "udem"
+        ],
+        "history/grades": [
+          "Extreme Value Analysis (B+) (HEC 9198D)",
+          "Stochastic Differential Equations (A+) (CON 9379A)",
+          "Option Pricing Theory (A+) (MAT 6240)",
+          "Mathematical Finance (A-) (ACT 6230)",
+          "Advanced Probability II (A) (MAT 6717)",
+          "Mathematical Statistics I (A+) (MCG 9747C)",
+          "Mathematical Statistics II (A+) (MCG 9748C)"
         ]
       },
       {
@@ -1120,6 +1190,25 @@
         "item/tags": [
           "education",
           "epfl"
+        ],
+        "history/grades": [
+          "Advanced Probability (5/6)",
+          "Numerical Partial Differential Equations (6/6)",
+          "Correlation and Forecasting (6/6)",
+          "Finite Element Method (6/6)",
+          "Microeconomics and Game Theory (4.5/6)",
+          "Optimization Methods for Finance (4.5/6)",
+          "Measure Theory (4.5/6)",
+          "Functional Analysis (6/6)",
+          "Ordinary Differential Equations (6/6)",
+          "Numerical Analysis (5/6)",
+          "Optimization (4.5/6)",
+          "Probability and Statistics (5/6)",
+          "Analysis and Advanced Analysis (4.5/6)",
+          "Topology (5/6)",
+          "Linear Algebra (5/6)",
+          "Computer Sciences (5.5/6)",
+          "History of Mathematics (5.8/6)"
         ]
       },
       {
