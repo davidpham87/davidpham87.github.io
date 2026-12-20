@@ -67,24 +67,15 @@ async function bootApp() {
   const errors = [];
   window.console.error = (...args) => errors.push(args);
 
-  window.eval(bundle);
-
   // The heavy 3D viz (three.js background + Cosmograph graph) is code-split into
   // js/app/viz.js and fetched on demand via shadow.loader. jsdom has no WebGL and
-  // cannot fetch it over the network, so serve it from disk through the loader and
-  // neutralize the loader bookkeeping hooks (the module is eval'd manually here).
-  // The loader is closure-scoped; reach it through the exposed $APP namespace.
-  const loader =
-    (window.$APP && window.$APP.cv && window.$APP.cv.viz && window.$APP.cv.viz["goog$module$shadow$loader"]) ||
-    (window.shadow && window.shadow.loader);
-  if (loader) {
-    loader.set_load_start = () => {};
-    loader.set_loaded = () => {};
-    loader.load = () => {
-      window.eval(vizBundle);
-      return Promise.resolve();
-    };
-  }
+  // cannot fetch it over the network, so we provide the module out-of-band: set the
+  // stable (extern'd) hook so the app skips the network fetch, then eval viz.js from
+  // disk so cv.cosmograph / cv.background register themselves. This is independent of
+  // :advanced minification (no reliance on mangled internal names).
+  window.__cvVizExternal = true;
+  window.eval(bundle);
+  window.eval(vizBundle);
 
   const deadline = Date.now() + 5000;
   while (

@@ -16,7 +16,7 @@
         ;; Heavy JS interop (three, cosmos, luma): keep property names intact.
         ;; NOTE: :optimizations must live under :compiler-options, otherwise the
         ;; release default (:advanced) applies and renames interop properties.
-        :release {:compiler-options {:optimizations :simple}}}
+        :release {:compiler-options {:optimizations :advanced}}}
   :node-tests {:target :node-script
                :main cv.test-runner/main
                :output-to "target/node-tests.cjs"}}}

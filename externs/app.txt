@@ -1,0 +1,79 @@
+# Externs for :advanced compilation. shadow-cljs auto-loads externs/<build-id>.txt
+# (build-id :app -> externs/app.txt). Each non-# line is a property name that
+# Closure must NOT rename, keeping our JS interop (three.js, Cosmograph) intact
+# under :advanced property renaming. Lines are added as ShadowJS.prototype.<name>.
+#
+# --- three.js object properties & methods (cv.background) ---
+add
+aspect
+color
+dispose
+fog
+geometry
+lookAt
+material
+outputColorSpace
+position
+render
+rotation
+scale
+set
+setAttribute
+setPixelRatio
+setRGB
+setScalar
+setSize
+updateProjectionMatrix
+userData
+x
+y
+z
+# --- our own userData keys (cv.background #js objects) ---
+baseY
+driftSpeed
+floatOffset
+floatSpeed
+isParticles
+rotationSpeed
+# --- Cosmograph Cosmos Graph methods (cv.cosmograph) ---
+destroy
+fitView
+ready
+setConfigPartial
+setLinkColors
+setLinkWidths
+setLinks
+setPointColors
+setPointPositions
+setPointSizes
+zoomToPointByIndex
+# --- Cosmograph config keys passed to new Graph() / setConfigPartial ---
+backgroundColor
+curvedLinks
+enableDrag
+fitViewDelay
+fitViewOnInit
+fitViewPadding
+highlightedPointIndices
+linkDefaultColor
+linkDefaultWidth
+linkOpacity
+onBackgroundClick
+onClick
+onPointMouseOut
+onPointMouseOver
+pointDefaultColor
+pointDefaultSize
+pointSizeScale
+randomSeed
+scalePointsOnZoom
+simulationFriction
+simulationGravity
+simulationLinkDistance
+simulationLinkSpring
+simulationRepulsion
+simulationRepulsionTheta
+spaceDimensions
+spaceSize
+# --- stable host/test hook (cv.viz): window.__cvVizExternal provides viz out-of-band ---
+__cvVizExternal
