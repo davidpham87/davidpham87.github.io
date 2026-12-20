@@ -1,0 +1,17 @@
+{
+  "name": "davidpham87-github-io",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "embeddings": "node scripts/generate-embeddings.mjs",
+    "sync-vendor": "node scripts/sync-vendor.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check js/modern.js && node --check js/embedding-map.js && node --check scripts/embedding-lib.mjs && node --check scripts/generate-embeddings.mjs && node --check scripts/sync-vendor.mjs && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}
