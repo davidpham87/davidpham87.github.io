@@ -1290,6 +1290,77 @@ button {
   border-radius: var(--radius-full);
 }
 
+.edu-grades {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.edu-grades-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: color var(--transition-base);
+}
+
+.edu-grades-summary::-webkit-details-marker {
+  display: none;
+}
+
+.edu-grades-summary::before {
+  content: "▸";
+  font-size: 0.75em;
+  transition: transform var(--transition-base);
+}
+
+.edu-grades[open] .edu-grades-summary::before {
+  transform: rotate(90deg);
+}
+
+.edu-grades-summary:hover {
+  color: var(--color-primary);
+}
+
+.edu-grades-summary svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.edu-grades-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding-left: var(--space-2);
+}
+
+.edu-grades-item {
+  position: relative;
+  padding-left: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-relaxed);
+}
+
+.edu-grades-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 0.25rem;
+  height: 0.25rem;
+  background: var(--color-primary-muted);
+  border-radius: var(--radius-full);
+}
+
 /* ---------- Certifications ---------- */
 .cert-grid {
   display: grid;

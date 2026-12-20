@@ -110,7 +110,15 @@
     (when (seq (:description edu))
       [:ul.edu-description
        (for [d (:description edu)]
-         ^{:key d} (ui/rich :li d))])]])
+         ^{:key d} (ui/rich :li d))])
+    (when (seq (:grades edu))
+      [:details.edu-grades
+       [:summary.edu-grades-summary
+        (ui/icon "graduation")
+        [:span (str "Course Grades (" (count (:grades edu)) ")")]]
+       [:ul.edu-grades-list
+        (for [g (:grades edu)]
+          ^{:key g} [:li.edu-grades-item g])]])]])
 
 (defn education-view [view]
   [:section#education.section

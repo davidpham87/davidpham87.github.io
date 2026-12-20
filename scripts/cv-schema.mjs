@@ -141,6 +141,7 @@ export function compileCv(config) {
       degree: item["history/title"],
       description: item["history/highlights"] || [],
       gpa: item["history/gpa"] || item["history/description"] || "",
+      grades: item["history/grades"] || [],
       "graduation-date": year(item["history/end-date"] || item["history/start-date"]),
       key: org["org/id"],
       location: item["history/location"] || org["org/location"] || "",
@@ -153,6 +154,7 @@ export function compileCv(config) {
     const org = orgByUuid.get(item["history/organization"]);
     return {
       description: item["history/highlights"] || [],
+      grades: item["history/grades"] || [],
       "graduation-date": year(item["history/end-date"] || item["history/start-date"]),
       key: item["history/id"],
       name: item["history/title"],
