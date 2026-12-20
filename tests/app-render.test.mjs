@@ -103,6 +103,14 @@ test("compiled ClojureScript app renders every configured section from generated
   assert.equal(document.querySelectorAll("#embedding-map").length, 1);
   assert.equal(document.querySelectorAll("#settings-button").length, 1);
   assert.equal(document.querySelectorAll(".cosmograph-shell").length, 1);
+  const generated = JSON.parse(await readFile(new URL("data/cv.generated.json", root), "utf8"));
+  const expectedDetails = generated.workDesc.reduce((n, w) => n + ((w["html-text"] || []).length), 0);
+  assert.ok(expectedDetails > 0, "generated data contains work descriptions");
+  assert.equal(document.querySelectorAll(".timeline-details li").length, expectedDetails);
+  assert.equal(document.querySelectorAll(".flip-card").length, 8);
+  assert.equal(document.querySelectorAll(".flip-card-front").length, 8);
+  assert.equal(document.querySelectorAll(".flip-card-back").length, 8);
+  assert.equal(document.querySelectorAll(".flip-hint").length, 8);
   for (const id of ["experience", "education", "certifications", "competencies", "skills", "programming", "embedding-map", "about", "contact"]) {
     assert.ok(document.getElementById(id), `Missing #${id}`);
   }

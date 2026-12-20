@@ -1,6 +1,7 @@
 (ns cv.ui
   "Shared view helpers."
-  (:require [cv.icons :as icons]
+  (:require [reagent.core :as r]
+            [cv.icons :as icons]
             [cv.rich-text :as rt]))
 
 (defn html
@@ -8,7 +9,7 @@
   ([tag content] (html tag nil content))
   ([tag class-name content]
    [tag {:class class-name
-         :dangerouslySetInnerHTML {:__html (or content "")}}]))
+         :dangerouslySetInnerHTML (r/unsafe-html (or content ""))}]))
 
 (defn rich
   "Renders a data string with lightweight markup as HTML."

@@ -41,16 +41,24 @@
                          (.toggle (.-classList link) "active"
                                   (= (str "#" id) (.getAttribute link "href"))))))))
                {:rootMargin "-20% 0px -60% 0px"})]
-      (reset! observers {:reveal reveal :bars bars :nav nav}))))
+      (reset! observers
+              {:reveal reveal :bars bars :nav nav
+               :flip (make-observer
+                      (fn [entries _]
+                        (doseq [entry (array-seq entries)]
+                          (.toggle (.-classList (.-target entry)) "is-flipped"
+                                   (.-isIntersecting entry))))
+                      {:threshold 0 :rootMargin "-30% 0px -30% 0px"})}))))
 
 (defn scan!
-  "Observes any newly rendered .reveal, .skill-bars, and section[id] nodes.
+  "Observes any newly rendered .reveal, .skill-bars, section[id], and .flip-card nodes.
    Safe to call after every render; already-observed nodes are skipped."
   []
-  (when-let [{:keys [reveal bars nav]} @observers]
+  (when-let [{:keys [reveal bars nav flip]} @observers]
     (doseq [[selector observer] [[".reveal:not(.visible)" reveal]
                                  [".skill-bars" bars]
-                                 ["section[id]" nav]]]
+                                 ["section[id]" nav]
+                                 [".flip-card" flip]]]
       (when observer
         (doseq [node (array-seq (.querySelectorAll js/document selector))]
           (when-not (contains? @observed node)
