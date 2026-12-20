@@ -7,7 +7,8 @@
             [cv.ui :as ui]
             [cv.util :as util]
             [cv.events :as events]
-            [cv.subs :as subs]))
+            [cv.subs :as subs]
+            [cv.viz :as viz]))
 
 (defonce ^:private engine (atom {:graph nil :nodes [] :index-by-id {} :last-selected nil}))
 
@@ -358,3 +359,5 @@
          [:p.cosmograph-footnote
           (str (:dimension embedding-map) "-dimensional " (:model embedding-map)
                " vectors → 3-component UMAP → rendered with Cosmograph Cosmos GPU force-directed layout in 3D space. Drag to orbit, scroll to zoom, click nodes for details.")]])]]))
+
+(viz/register-section! "embedding-map" embedding-map-section)

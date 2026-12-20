@@ -6,9 +6,10 @@ import { JSDOM } from "jsdom";
 const root = new URL("../", import.meta.url);
 
 async function bootApp() {
-  const [html, bundle] = await Promise.all([
+  const [html, bundle, vizBundle] = await Promise.all([
     readFile(new URL("index.html", root), "utf8"),
     readFile(new URL("js/app/main.js", root), "utf8"),
+    readFile(new URL("js/app/viz.js", root), "utf8"),
   ]);
 
   // Strip the app script tag; the bundle is evaluated manually after mocks are in place.
@@ -66,10 +67,22 @@ async function bootApp() {
   const errors = [];
   window.console.error = (...args) => errors.push(args);
 
+  // The heavy 3D viz (three.js background + Cosmograph graph) is code-split into
+  // js/app/viz.js and fetched on demand via shadow.loader. jsdom has no WebGL and
+  // cannot fetch it over the network, so we provide the module out-of-band: set the
+  // stable (extern'd) hook so the app skips the network fetch, then eval viz.js from
+  // disk so cv.cosmograph / cv.background register themselves. This is independent of
+  // :advanced minification (no reliance on mangled internal names).
+  window.__cvVizExternal = true;
   window.eval(bundle);
+  window.eval(vizBundle);
 
   const deadline = Date.now() + 5000;
-  while (window.document.querySelectorAll(".timeline-company").length < 8 && Date.now() < deadline) {
+  while (
+    (window.document.querySelectorAll(".timeline-company").length < 8 ||
+      window.document.querySelectorAll(".cosmograph-shell").length < 1) &&
+    Date.now() < deadline
+  ) {
     await new Promise((resolve) => setTimeout(resolve, 25));
   }
 

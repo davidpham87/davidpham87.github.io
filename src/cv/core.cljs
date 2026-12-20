@@ -6,7 +6,7 @@
             [cv.subs]
             [cv.views :as views]
             [cv.anim :as anim]
-            [cv.background :as background]))
+            [cv.viz :as viz]))
 
 (defonce react-root (atom nil))
 
@@ -25,6 +25,8 @@
 (defn init []
   (anim/setup!)
   (rf/dispatch-sync [::events/initialize])
+  (rf/dispatch [::events/load-data])
   (render!)
-  (background/start! (.getElementById js/document "bg-canvas"))
-  (rf/dispatch [::events/load-data]))
+  ;; Defer the heavy viz module so the first render and data fetch are not
+  ;; competing with the multi-MB three.js/cosmos download.
+  (js/setTimeout #(viz/ensure-loaded!) 0))

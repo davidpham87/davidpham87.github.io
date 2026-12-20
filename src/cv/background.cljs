@@ -1,7 +1,24 @@
 (ns cv.background
   "Google-style animated ThreeJS background: floating wireframe geometry and particles."
-  (:require ["three/src/Three.js" :as THREE]
-            [clojure.string :as str]))
+  (:require ["three/src/scenes/Scene.js" :refer [Scene]]
+            ["three/src/cameras/PerspectiveCamera.js" :refer [PerspectiveCamera]]
+            ["three/src/renderers/WebGLRenderer.js" :refer [WebGLRenderer]]
+            ["three/src/math/Color.js" :refer [Color]]
+            ["three/src/scenes/FogExp2.js" :refer [FogExp2]]
+            ["three/src/geometries/IcosahedronGeometry.js" :refer [IcosahedronGeometry]]
+            ["three/src/geometries/OctahedronGeometry.js" :refer [OctahedronGeometry]]
+            ["three/src/geometries/TetrahedronGeometry.js" :refer [TetrahedronGeometry]]
+            ["three/src/geometries/TorusGeometry.js" :refer [TorusGeometry]]
+            ["three/src/geometries/BoxGeometry.js" :refer [BoxGeometry]]
+            ["three/src/materials/MeshBasicMaterial.js" :refer [MeshBasicMaterial]]
+            ["three/src/objects/Mesh.js" :refer [Mesh]]
+            ["three/src/core/BufferGeometry.js" :refer [BufferGeometry]]
+            ["three/src/core/BufferAttribute.js" :refer [BufferAttribute]]
+            ["three/src/materials/PointsMaterial.js" :refer [PointsMaterial]]
+            ["three/src/objects/Points.js" :refer [Points]]
+            ["three/src/constants.js" :refer [SRGBColorSpace]]
+            [clojure.string :as str]
+            [cv.viz :as viz]))
 
 (defonce ^:private state
   (atom {:renderer nil :scene nil :camera nil :shapes [] :animation-id nil
@@ -34,21 +51,21 @@
 
 (defn- build-shapes [scene]
   (let [colors (palette)
-        geometries [(THREE/IcosahedronGeometry. 1 0)
-                    (THREE/OctahedronGeometry. 1 0)
-                    (THREE/TetrahedronGeometry. 1 0)
-                    (THREE/TorusGeometry. 0.8 0.3 8 16)
-                    (THREE/BoxGeometry. 1 1 1)]
+        geometries [(IcosahedronGeometry. 1 0)
+                    (OctahedronGeometry. 1 0)
+                    (TetrahedronGeometry. 1 0)
+                    (TorusGeometry. 0.8 0.3 8 16)
+                    (BoxGeometry. 1 1 1)]
         shapes (atom [])]
     (dotimes [i 24]
       (let [geometry (nth geometries (mod i (count geometries)))
             color (nth colors (mod i (count colors)))
-            material (THREE/MeshBasicMaterial.
-                      #js {:color (THREE/Color. (nth color 0) (nth color 1) (nth color 2))
+            material (MeshBasicMaterial.
+                      #js {:color (Color. (nth color 0) (nth color 1) (nth color 2))
                            :wireframe true
                            :transparent true
                            :opacity (+ 0.08 (* (js/Math.random) 0.12))})
-            mesh (THREE/Mesh. geometry material)]
+            mesh (Mesh. geometry material)]
         (.set (.-position mesh)
               (* (- (js/Math.random) 0.5) 80)
               (* (- (js/Math.random) 0.5) 60)
@@ -80,15 +97,15 @@
           (aset color-arr (* i 3) (nth color 0))
           (aset color-arr (+ (* i 3) 1) (nth color 1))
           (aset color-arr (+ (* i 3) 2) (nth color 2))))
-      (let [geometry (THREE/BufferGeometry.)
-            material (THREE/PointsMaterial. #js {:size 0.15
-                                                 :vertexColors true
-                                                 :transparent true
-                                                 :opacity 0.4
-                                                 :sizeAttenuation true})
-            particles (THREE/Points. geometry material)]
-        (.setAttribute geometry "position" (THREE/BufferAttribute. positions 3))
-        (.setAttribute geometry "color" (THREE/BufferAttribute. color-arr 3))
+      (let [geometry (BufferGeometry.)
+            material (PointsMaterial. #js {:size 0.15
+                                           :vertexColors true
+                                           :transparent true
+                                           :opacity 0.4
+                                           :sizeAttenuation true})
+            particles (Points. geometry material)]
+        (.setAttribute geometry "position" (BufferAttribute. positions 3))
+        (.setAttribute geometry "color" (BufferAttribute. color-arr 3))
         (set! (.-userData particles) #js {:isParticles true})
         (.add scene particles)
         (swap! shapes conj particles)))
@@ -98,28 +115,32 @@
   (let [{:keys [renderer scene camera shapes running?]} @state]
     (when running?
       (swap! state assoc :animation-id (js/requestAnimationFrame animate!))
-      (when-not (.-hidden js/document)
-        (swap! state update :time + 0.005)
-        (let [time (:time @state)]
-          (doseq [shape shapes]
-            (if (.. shape -userData -isParticles)
-              (do (set! (.. shape -rotation -y) (* time 0.05))
-                  (set! (.. shape -rotation -x) (* time 0.02)))
-              (let [data (.-userData shape)
-                    rot-speed (.-rotationSpeed data)]
-                (set! (.. shape -rotation -x) (+ (.. shape -rotation -x) (.-x rot-speed)))
-                (set! (.. shape -rotation -y) (+ (.. shape -rotation -y) (.-y rot-speed)))
-                (set! (.. shape -rotation -z) (+ (.. shape -rotation -z) (.-z rot-speed)))
-                (set! (.. shape -position -y)
-                      (+ (.-baseY data)
-                         (* (js/Math.sin (+ (* time (.-floatSpeed data)) (.-floatOffset data))) 3)))
-                (set! (.. shape -position -x) (+ (.. shape -position -x) (.-driftSpeed data)))
-                (when (> (.. shape -position -x) 50) (set! (.. shape -position -x) -50))
-                (when (< (.. shape -position -x) -50) (set! (.. shape -position -x) 50)))))
-          (set! (.. camera -position -x) (* (js/Math.sin (* time 0.1)) 3))
-          (set! (.. camera -position -y) (* (js/Math.cos (* time 0.13)) 2))
-          (.lookAt camera (.-position scene))
-          (.render renderer scene camera))))))
+      (try
+        (when-not (.-hidden js/document)
+          (swap! state update :time + 0.005)
+          (let [time (:time @state)]
+            (doseq [shape shapes]
+              (if (.. shape -userData -isParticles)
+                (do (set! (.. shape -rotation -y) (* time 0.05))
+                    (set! (.. shape -rotation -x) (* time 0.02)))
+                (let [data (.-userData shape)
+                      rot-speed (.-rotationSpeed data)]
+                  (set! (.. shape -rotation -x) (+ (.. shape -rotation -x) (.-x rot-speed)))
+                  (set! (.. shape -rotation -y) (+ (.. shape -rotation -y) (.-y rot-speed)))
+                  (set! (.. shape -rotation -z) (+ (.. shape -rotation -z) (.-z rot-speed)))
+                  (set! (.. shape -position -y)
+                        (+ (.-baseY data)
+                           (* (js/Math.sin (+ (* time (.-floatSpeed data)) (.-floatOffset data))) 3)))
+                  (set! (.. shape -position -x) (+ (.. shape -position -x) (.-driftSpeed data)))
+                  (when (> (.. shape -position -x) 50) (set! (.. shape -position -x) -50))
+                  (when (< (.. shape -position -x) -50) (set! (.. shape -position -x) 50)))))
+            (set! (.. camera -position -x) (* (js/Math.sin (* time 0.1)) 3))
+            (set! (.. camera -position -y) (* (js/Math.cos (* time 0.13)) 2))
+            (.lookAt camera (.-position scene))
+            (.render renderer scene camera)))
+        (catch :default e
+          (js/console.warn "Background animation stopped:" e)
+          (swap! state assoc :running? false))))))
 
 (defn- on-resize! []
   (let [{:keys [renderer camera]} @state]
@@ -134,7 +155,7 @@
   (let [{:keys [scene shapes]} @state]
     (when scene
       (set! (.-fog scene)
-            (THREE/FogExp2. (THREE/Color. (css-var "--color-bg" "#f8fafd")) 0.015))
+            (FogExp2. (Color. (css-var "--color-bg" "#f8fafd")) 0.015))
       (let [colors (palette)]
         (doseq [[idx shape] (map-indexed vector (filter #(not (.. % -userData -isParticles)) shapes))]
           (let [color (nth colors (mod idx (count colors)))]
@@ -142,27 +163,31 @@
 
 (defn start! [canvas]
   (when (and canvas (not (reduced-motion?)) (not (:running? @state)))
-    (let [w (.-innerWidth js/window)
-          h (.-innerHeight js/window)
-          scene (THREE/Scene.)
-          camera (THREE/PerspectiveCamera. 60 (/ w h) 0.1 1000)
-          renderer (THREE/WebGLRenderer. #js {:canvas canvas
-                                              :alpha true
-                                              :antialias false
-                                              :powerPreference "low-power"})]
-      (set! (.-fog scene) (THREE/FogExp2. (THREE/Color. (css-var "--color-bg" "#f8fafd")) 0.015))
-      (set! (.. camera -position -z) 30)
-      (.setPixelRatio renderer (min (or (.-devicePixelRatio js/window) 1) 1.5))
-      (.setSize renderer w h false)
-      (set! (.-outputColorSpace renderer) THREE/SRGBColorSpace)
-      (let [shapes (build-shapes scene)
-            theme-listener (fn [_] (refresh-theme!))]
-        (.addEventListener js/window "resize" on-resize!)
-        (.addEventListener js/window "cv:themechange" theme-listener)
-        (swap! state assoc
-               :renderer renderer :scene scene :camera camera :shapes shapes
-               :running? true :time 0 :on-theme-change theme-listener)
-        (animate!)))))
+    (try
+      (let [w (.-innerWidth js/window)
+            h (.-innerHeight js/window)
+            scene (Scene.)
+            camera (PerspectiveCamera. 60 (/ w h) 0.1 1000)
+            renderer (WebGLRenderer. #js {:canvas canvas
+                                          :alpha true
+                                          :antialias false
+                                          :powerPreference "low-power"})]
+        (set! (.-fog scene) (FogExp2. (Color. (css-var "--color-bg" "#f8fafd")) 0.015))
+        (set! (.. camera -position -z) 30)
+        (.setPixelRatio renderer (min (or (.-devicePixelRatio js/window) 1) 1.5))
+        (.setSize renderer w h false)
+        (set! (.-outputColorSpace renderer) SRGBColorSpace)
+        (let [shapes (build-shapes scene)
+              theme-listener (fn [_] (refresh-theme!))]
+          (.addEventListener js/window "resize" on-resize!)
+          (.addEventListener js/window "cv:themechange" theme-listener)
+          (swap! state assoc
+                 :renderer renderer :scene scene :camera camera :shapes shapes
+                 :running? true :time 0 :on-theme-change theme-listener)
+          (animate!)))
+      (catch :default e
+        (js/console.warn "Background initialization failed:" e)
+        (swap! state assoc :running? false)))))
 
 (defn stop! []
   (let [{:keys [renderer shapes animation-id on-theme-change running?]} @state]
@@ -177,3 +202,5 @@
       (when renderer (.dispose renderer))
       (reset! state {:renderer nil :scene nil :camera nil :shapes []
                      :animation-id nil :running? false :time 0 :on-theme-change nil}))))
+
+(viz/register-background! start!)

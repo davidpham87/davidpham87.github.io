@@ -5,7 +5,7 @@
             [clojure.string :as str]
             [cv.ui :as ui]
             [cv.sections :as sections]
-            [cv.cosmograph :as cosmograph]
+            [cv.viz :as viz]
             [cv.theme :as theme]
             [cv.anim :as anim]
             [cv.events :as events]
@@ -155,7 +155,12 @@
     "competencies" [sections/competencies-view view]
     "skills" [sections/skills-view view]
     "programming" [sections/programming-view view]
-    "embedding-map" [cosmograph/embedding-map-section view]
+    "embedding-map" (let [render-fn (get @viz/section-renderers "embedding-map")]
+                      (if render-fn
+                        [render-fn view]
+                        [:section#embedding-map.section.embedding-section
+                         [:div.container
+                          [:div.loading [:div.loading-spinner] [:p "Loading 3D map…"]]]]))
     "about" [sections/about-view view]
     "contact" [sections/contact-view view]
     nil))

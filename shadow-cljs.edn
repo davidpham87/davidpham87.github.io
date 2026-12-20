@@ -5,10 +5,18 @@
  {:app {:target :browser
         :output-dir "js/app"
         :asset-path "/js/app"
-        :modules {:main {:init-fn cv.core/init}}
+        :module-loader true
+        :modules {:main {:init-fn cv.core/init}
+                  ;; Heavy 3D viz (three.js background + Cosmograph graph and their
+                  ;; JS deps) split into a separate module, fetched on demand by
+                  ;; cv.viz via shadow.loader so the initial bundle stays small.
+                  :viz {:entries [cv.cosmograph cv.background]
+                        :depends-on #{:main}}}
         :devtools {:after-load cv.core/refresh}
         ;; Heavy JS interop (three, cosmos, luma): keep property names intact.
-        :release {:optimizations :simple}}
+        ;; NOTE: :optimizations must live under :compiler-options, otherwise the
+        ;; release default (:advanced) applies and renames interop properties.
+        :release {:compiler-options {:optimizations :advanced}}}
   :node-tests {:target :node-script
                :main cv.test-runner/main
                :output-to "target/node-tests.cjs"}}}
