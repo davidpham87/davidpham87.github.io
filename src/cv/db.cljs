@@ -12,4 +12,5 @@
          :selected-id nil
          :hovered-id nil
          :show-links true
+         :color-mode :type
          :status :idle}})

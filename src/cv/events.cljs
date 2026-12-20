@@ -83,6 +83,10 @@
                  (fn [db [_ show?]]
                    (update db :map assoc :show-links show?)))
 
+(rf/reg-event-db ::map-set-color-mode
+                 (fn [db [_ mode]]
+                   (update db :map assoc :color-mode mode)))
+
 (rf/reg-event-db ::map-set-status
                  (fn [db [_ status]]
                    (update db :map assoc :status status)))

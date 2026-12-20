@@ -47,6 +47,35 @@
 (defn- node-color [colors node alpha]
   (rgba-float (get colors (keyword (:type node)) (:skill colors)) alpha))
 
+(defn- spherical-color
+  "Maps a unit-sphere position to an HSL-derived RGBA color.
+   Longitude (atan2 z x) drives hue, latitude (y) drives lightness."
+  [node alpha]
+  (let [[x y z] (:position node)
+        longitude (js/Math.atan2 (or z 0) (or x 0))
+        hue (mod (+ (/ (* longitude 180) js/Math.PI) 360) 360)
+        lat (max -1 (min 1 (or y 0)))
+        lightness (+ 0.45 (* 0.15 lat))
+        saturation 0.7
+        ;; HSL -> RGB
+        c (* (- 1 (js/Math.abs (- (* 2 lightness) 1))) saturation)
+        h' (/ hue 60)
+        x' (* c (- 1 (js/Math.abs (- (mod h' 2) 1))))
+        [r1 g1 b1] (cond
+                     (< h' 1) [c x' 0]
+                     (< h' 2) [x' c 0]
+                     (< h' 3) [0 c x']
+                     (< h' 4) [0 x' c]
+                     (< h' 5) [x' 0 c]
+                     :else [c 0 x'])
+        m (- lightness (/ c 2))]
+    [(+ r1 m) (+ g1 m) (+ b1 m) alpha]))
+
+(defn- node-color-for-mode [colors color-mode node alpha]
+  (if (= color-mode :spherical)
+    (spherical-color node alpha)
+    (node-color colors node alpha)))
+
 (defn- fill-rgba! [^js arr idx rgba]
   (aset arr (* idx 4) (nth rgba 0))
   (aset arr (+ (* idx 4) 1) (nth rgba 1))
@@ -57,6 +86,7 @@
   (let [{:keys [graph nodes index-by-id last-selected]} @engine]
     (when graph
       (let [colors (theme-type-colors)
+            color-mode (or (:color-mode map-state) :type)
             n (count nodes)
             point-colors (js/Float32Array. (* n 4))
             point-sizes (js/Float32Array. n)
@@ -69,7 +99,7 @@
                 selected (= selected-id (:id node))
                 hovered (= hovered-id (:id node))
                 size (base-size node)]
-            (fill-rgba! point-colors idx (node-color colors node (if visible 1 0.08)))
+            (fill-rgba! point-colors idx (node-color-for-mode colors color-mode node (if visible 1 0.08)))
             (aset point-sizes idx (cond selected (* size 2) hovered (* size 1.5) :else size))))
         (.setPointColors graph point-colors)
         (.setPointSizes graph point-sizes)
@@ -112,6 +142,7 @@
                               :target-idx (get index-by-id (:target link))))
                      links)
         colors (theme-type-colors)
+        sphere-radius 2000
         config #js {:spaceDimensions 3
                     :spaceSize 4096
                     :backgroundColor (css-var "--color-bg" "#0a0a0f")
@@ -123,12 +154,14 @@
                     :linkDefaultWidth 1
                     :linkOpacity 0.3
                     :curvedLinks false
-                    :simulationGravity 0.002
-                    :simulationRepulsion 0.8
+                    ;; Spherical layout: disable force simulation so the
+                    ;; precomputed unit-sphere UMAP positions are preserved.
+                    :simulationGravity 0
+                    :simulationRepulsion 0
                     :simulationRepulsionTheta 1.2
-                    :simulationLinkSpring 0.3
+                    :simulationLinkSpring 0
                     :simulationLinkDistance 80
-                    :simulationFriction 0.85
+                    :simulationFriction 1
                     :enableDrag true
                     :fitViewOnInit true
                     :fitViewDelay 800
@@ -159,9 +192,9 @@
                  point-sizes (js/Float32Array. n)]
              (doseq [[idx node] (map-indexed vector nodes)]
                (let [[x y z] (:position node)]
-                 (aset positions (* idx 3) (* 500 (or x 0)))
-                 (aset positions (+ (* idx 3) 1) (* 500 (or y 0)))
-                 (aset positions (+ (* idx 3) 2) (* 500 (or z 0))))
+                 (aset positions (* idx 3) (* sphere-radius (or x 0)))
+                 (aset positions (+ (* idx 3) 1) (* sphere-radius (or y 0)))
+                 (aset positions (+ (* idx 3) 2) (* sphere-radius (or z 0))))
                (fill-rgba! point-colors idx (node-color colors node 1))
                (aset point-sizes idx (base-size node)))
              (.setPointPositions graph positions)
@@ -260,7 +293,7 @@
                  {:type "button" :on-click start-fn}
                  (if (= @status :error) "Try again" "Load 3D graph (Cosmograph)")])
               [:small (if autoload?
-                        "Cosmograph loads near the viewport · GPU-accelerated force simulation"
+                        "Cosmograph loads near the viewport · GPU-accelerated spherical layout"
                         "Cosmograph loads only on demand · GPU-accelerated")]])
            [tooltip-view tooltip]]))})))
 
@@ -317,7 +350,7 @@
       (ui/section-header view "embedding-map"
                          {:eyebrow "Semantic view"
                           :title "My career in embedding space"
-                          :subtitle "Companies, education, and skills mapped from their meaning—not from a hand-drawn org chart. Drag to orbit the 3D graph and select a node to learn more."})
+                          :subtitle "Companies, education, and skills mapped from their meaning onto a 3D sphere—not from a hand-drawn org chart. Drag to orbit the sphere and select a node to learn more."})
       (if-not embedding-map
         [:p.embedding-error "The knowledge graph is temporarily unavailable."]
         [:div.cosmograph-shell
@@ -327,7 +360,7 @@
             {:title (str (:modelId embedding-map) " embeddings precomputed · rendered with Cosmograph Cosmos")}
             (str (:model embedding-map) " · " (:dimension embedding-map) "d "
                  (str/upper-case (str (:dtype embedding-map))) " · GPU-accelerated")]
-           [:span.cosmograph-meta-note "Cosmograph Cosmos · WebGL force-directed 3D"]]
+           [:span.cosmograph-meta-note "Cosmograph Cosmos · WebGL spherical 3D"]]
           [:div.cosmograph-legend
            (for [[t label] [["company" "Companies"] ["education" "Education"] ["skill" "Skills"]]]
              ^{:key t}
@@ -342,6 +375,14 @@
                :on-click #(rf/dispatch [::events/map-set-filter value])}
               label])]
           [:div.cosmograph-actions
+           [:div.cosmograph-filters {:role "group" :aria-label "Color mode"}
+            (for [[value label] [["type" "Type"] ["spherical" "Sphere"]]]
+              ^{:key value}
+              [:button.cosmograph-filter
+               {:type "button"
+                :aria-pressed (str (= (keyword value) (or (:color-mode map-state) :type)))
+                :on-click #(rf/dispatch [::events/map-set-color-mode (keyword value)])}
+               label])]
            [:label.cosmograph-toggle
             [:input {:type "checkbox"
                      :checked (:show-links map-state)
@@ -358,6 +399,8 @@
           [sidebar-view embedding-map]]
          [:p.cosmograph-footnote
           (str (:dimension embedding-map) "-dimensional " (:model embedding-map)
-               " vectors → 3-component UMAP → rendered with Cosmograph Cosmos GPU force-directed layout in 3D space. Drag to orbit, scroll to zoom, click nodes for details.")]])]]))
+               " vectors → 3-component UMAP projected onto a unit sphere → rendered with Cosmograph Cosmos in 3D. "
+               "Nodes stay on the spherical surface; drag to orbit, scroll to zoom, click nodes for details. "
+               "Switch between type-based and spherical (position-hue) coloring in the toolbar.")]])]]))
 
 (viz/register-section! "embedding-map" embedding-map-section)
