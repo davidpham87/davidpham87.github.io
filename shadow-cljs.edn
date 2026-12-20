@@ -1,0 +1,14 @@
+{:dependencies [[reagent "2.0.1"]
+                [re-frame "1.4.7"]]
+ :source-paths ["src"]
+ :builds
+ {:app {:target :browser
+        :output-dir "js/app"
+        :asset-path "/js/app"
+        :modules {:main {:init-fn cv.core/init}}
+        :devtools {:after-load cv.core/refresh}
+        ;; Heavy JS interop (three, cosmos, luma): keep property names intact.
+        :release {:optimizations :simple}}
+  :node-tests {:target :node-script
+               :main cv.test-runner/main
+               :output-to "target/node-tests.cjs"}}}

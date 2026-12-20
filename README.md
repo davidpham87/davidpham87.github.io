@@ -1,16 +1,43 @@
 myOnlineCv
 ==========
 
-Online CV built with semantic HTML, modern CSS, and vanilla JavaScript. All active page content is generated from `data/cv.config.json`.
+Online CV built with ClojureScript (re-frame + Reagent), compiled with shadow-cljs, and styled with modern CSS. All active page content is generated from `data/cv.config.json`.
 
 Run locally
 -----------
+
+The site is a static bundle; the compiled app is committed at `js/app/main.js`. To serve it:
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open `http://127.0.0.1:8000`.
+
+Developing (ClojureScript)
+--------------------------
+
+The frontend lives in `src/cv/` and is compiled with shadow-cljs (Reagent + re-frame). A JVM (Java 11+) and Node are required to build.
+
+```bash
+npm install
+npx shadow-cljs watch app        # hot-reloading dev build
+npx shadow-cljs release app      # production bundle -> js/app/main.js (committed)
+```
+
+- `cv.core` boots the app, mounts Reagent, and starts the background animation.
+- `cv.events` / `cv.subs` / `cv.db` hold the re-frame state (data loading, theme, graph selection).
+- `cv.views` / `cv.sections` / `cv.ui` are the Reagent components for each section.
+- `cv.cosmograph` wraps the Cosmograph Cosmos GPU force-directed 3D graph.
+- `cv.background` is the Three.js animated background (floating wireframe geometry + particles).
+- `cv.theme` / `cv.rich-text` / `cv.util` are pure logic, covered by `cljs.test` node tests.
+
+A babashka REPL/helpers are available for quick data inspection and syntax checks:
+
+```bash
+bb scripts/inspect_data.bb       # print the generated data shapes
+bb scripts/read_check.bb src/cv/*.cljs   # fast reader/paren check without a full compile
+```
 
 CV config and generation
 ------------------------
@@ -31,26 +58,32 @@ To generate another config without changing the checked-in output:
 npm run generate -- --config /path/to/cv.config.json --out-dir /tmp/cv-output
 ```
 
-`npm run build` regenerates the CV and syncs the local Three.js vendor files. It does not recompute embeddings.
+`npm run build` regenerates the CV and produces the production ClojureScript bundle. It does not recompute embeddings.
 
 Appearance settings
 -------------------
 
-The default is a light Gemini/Antigravity-inspired theme with Google-style tonal surfaces, rounded controls, and restrained gradient accents. The settings button in the navigation opens an accessible dialog with an Apple-inspired alternative using system fonts, quiet neutrals, and subtle translucency. The choice is applied live and saved in `localStorage` under `cv-theme`; an early document initializer prevents a theme flash on reload.
+Five visually distinct themes are available from the settings dialog in the navigation; the choice is applied live and saved in `localStorage` under `cv-theme` (an early document initializer prevents a theme flash on reload):
+
+- **Gemini** — light, Google-inspired tonal surfaces and rounded controls (default).
+- **Apple** — neutral system typography and subtle translucency.
+- **Cyberpunk** — dark background, neon cyan/magenta glow, monospace type, sharp edges.
+- **Mono** — stark black-and-white brutalism with hard offset shadows.
+- **Sunset** — warm dark gradients with orange/purple/pink highlights.
 
 Embedding map
 -------------
 
-The Three.js section displays 49 companies, degrees, credentials, and skills on a sphere. Embeddings are generated offline with `google/embeddinggemma-2` through its ONNX export and Transformers.js:
+The Cosmograph (Cosmos) section renders 49 companies, degrees, credentials, and skills as a GPU-accelerated 3D force-directed graph. Embeddings are generated offline with `google/embeddinggemma-2` through its ONNX export and Transformers.js:
 
 - Text-only q4 model with vision and audio encoders disabled.
 - Recommended `task: clustering` instruction prefix.
 - Normalized 256-dimensional Matryoshka embeddings.
 - Symmetric per-vector signed-int8 caching (`scale = maxAbs / 127`, values from `-127` to `127`), followed by dequantization and normalization for cosine similarity.
-- Deterministic three-component UMAP with cosine distance and seeded randomness, normalized onto a unit sphere. Neighbors, epochs, distance, spread, and seed are configured in `cv/embedding.umap`.
+- Deterministic three-component UMAP with cosine distance and seeded randomness, used as the initial 3D positions.
 - Nearest-neighbor semantic links computed from cosine similarity.
 
-`data/embedding-cache.json` caches vectors by a SHA-256 hash of the model, dimension, quantization, prompt, and source text. `data/embedding-map.json` contains only display nodes, projected positions, links, and metadata, so visitors never download the embedding model. Three.js auto-loads when the map approaches the viewport; a manual load button remains available as a fallback.
+`data/embedding-cache.json` caches vectors by a SHA-256 hash of the model, dimension, quantization, prompt, and source text. `data/embedding-map.json` contains only display nodes, projected positions, links, and metadata, so visitors never download the embedding model. The graph auto-loads when it approaches the viewport; a manual load button remains available as a fallback.
 
 ```bash
 npm run embeddings          # Compute only new or changed texts
@@ -61,22 +94,11 @@ Checks
 ------
 
 ```bash
-npm test
-npm run check
+npm test         # cljs.test node tests + release build + node/jsdom suite
+npm run check    # syntax checks + full test pipeline
 ```
 
-The suite validates config references and generation, easy-Cv-compatible JSON-LD, int8 ranges and scales, deterministic UMAP positions, local assets, settings behavior, and rendering from generated data.
-
-Three.js vendor files
----------------------
-
-Three.js and OrbitControls are served locally through the import map in `index.html`.
-
-```bash
-npm run sync-vendor
-```
-
-The Three.js license is in `js/vendor/THREE-LICENSE.txt`.
+The suite validates config references and generation, easy-Cv-compatible JSON-LD, int8 ranges and scales, deterministic UMAP positions, local assets, theme logic (cljs.test), rich-text/markup handling, graph node filtering, and full rendering of the compiled app from generated data (jsdom smoke test).
 
 Fonts and logos
 ---------------

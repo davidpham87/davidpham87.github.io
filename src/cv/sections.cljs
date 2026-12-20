@@ -1,0 +1,260 @@
+(ns cv.sections
+  "Reagent components for the CV content sections."
+  (:require [clojure.string :as str]
+            [cv.ui :as ui]
+            [cv.util :as util]
+            [cv.rich-text :as rt]))
+
+(defn- timeline-item-view [idx job desc-map companies]
+  (let [company-name (:company job)
+        meta (get companies (keyword company-name))
+        short-name (or (:shortName meta) company-name)
+        logo (:logo meta)
+        details (:html-text (get desc-map (keyword company-name)))
+        skills (some-> (:gain-skills job) (str/split #","))]
+    [:div {:class (str "timeline-item reveal" (when (zero? idx) " current"))}
+     [:div.timeline-marker]
+     [:div.timeline-card
+      [:div.timeline-header
+       [:div.timeline-identity
+        [:span {:class (str "company-logo" (when-not logo " is-fallback"))}
+         [:span.company-logo-fallback (util/company-initials short-name)]
+         (when logo
+           [:img.company-logo-image
+            {:src logo
+             :alt (str short-name " logo")
+             :width 48 :height 48 :loading "lazy"
+             :on-error (fn [e]
+                         (-> e .-target .-parentNode .-classList (.add "is-fallback"))) }])]
+        (if (and (:website job) (str/starts-with? (:website job) "http"))
+          [:h3.timeline-company
+           [:a {:href (:website job) :target "_blank" :rel "noopener noreferrer"} company-name]]
+          [:h3.timeline-company company-name])]
+       [:span.timeline-date (or (:job-date job) "")]]
+      [:p.timeline-role (or (:job-dsc job) "")]
+      (when (:location job) [:p.timeline-location (:location job)])
+      (when (seq details)
+        [:ul.timeline-details
+         (for [d details]
+           ^{:key d} (ui/rich :li d))])
+      (when (seq skills)
+        [:div.timeline-skills
+         (for [skill skills]
+           (let [s (str/trim skill)]
+             (when (seq s)
+               ^{:key s} [:span.tag s])))])]]))
+
+(defn experience-view [view]
+  (let [desc-map (util/index-by :company (:workDesc view))
+        companies (:companies view)]
+    [:section#experience.section
+     [:div.container
+      (ui/section-header view "experience"
+                         {:eyebrow "Career"
+                          :title "Professional Experience"
+                          :subtitle "A track record of applying quantitative methods and software engineering in finance, research, and technology."})
+      [:div.timeline
+       (doall
+        (map-indexed
+         (fn [idx job] (timeline-item-view idx job desc-map companies))
+         (:workXp view)))]]]))
+
+(defn- edu-card-view [edu]
+  [:article.edu-card.reveal
+   [:div.edu-banner
+    (when (:media edu)
+      [:img.edu-banner-image {:src (:media edu)
+                              :alt (str (:name edu) " campus")
+                              :loading "lazy"}])
+    [:div.edu-banner-content
+     (if (:website edu)
+       [:h3.edu-institution [:a {:href (:website edu) :target "_blank" :rel "noopener noreferrer"} (:name edu)]]
+       [:h3.edu-institution (:name edu)])
+     [:p.edu-location (or (:location edu) "")]]]
+   [:div.edu-card-body
+    [:p.edu-degree (:degree edu)]
+    [:div.edu-meta
+     (when (:graduation-date edu)
+       [:span.edu-meta-item (ui/icon "calendar") [:span (str "Class of " (:graduation-date edu))]])
+     (when (:gpa edu)
+       [:span.edu-meta-item (ui/icon "award") [:span (str "GPA: " (:gpa edu))]])]
+    (when (seq (:description edu))
+      [:ul.edu-description
+       (for [d (:description edu)]
+         ^{:key d} (ui/rich :li d))])]])
+
+(defn education-view [view]
+  [:section#education.section
+   {:style {:background "var(--color-surface-sunken)"}}
+   [:div.container
+    (ui/section-header view "education"
+                       {:eyebrow "Foundation"
+                        :title "Education"
+                        :subtitle "Rigorous mathematical training at leading European and Canadian institutions."})
+    [:div.edu-grid
+     (for [edu (:formalEdu view)]
+       ^{:key (:key edu)} (edu-card-view edu))]]])
+
+(defn certifications-view [view]
+  [:section#certifications.section-sm
+   [:div.container
+    (ui/section-header view "certifications"
+                       {:eyebrow "Continuous Learning"
+                        :title "Certifications & Courses"
+                        :subtitle "Always sharpening the toolkit — verified credentials in machine learning, finance, and data science."})
+    [:div.cert-grid
+     (for [cert (:continuingEdu view)]
+       ^{:key (:key cert)}
+       [:article.cert-card.reveal
+        [:div.cert-header
+         [:div
+          (if (:website cert)
+            [:h3.cert-name [:a {:href (:website cert) :target "_blank" :rel "noopener noreferrer"} (:name cert)]]
+            [:h3.cert-name (:name cert)])
+          (when (:plateform cert) [:p.cert-platform (:plateform cert)])]
+         (when (:graduation-date cert) [:span.cert-year (str (:graduation-date cert))])]
+        (when (seq (:description cert))
+          [:ul.cert-description
+           (for [d (:description cert)]
+             ^{:key d} (ui/rich :li d))])
+        (when (:verification-link cert)
+          [:a.cert-verify {:href (:verification-link cert) :target "_blank" :rel "noopener noreferrer"}
+           (ui/icon "check") [:span "Verify credential"] (ui/icon "external")])])]]])
+
+(defn competencies-view [view]
+  [:section#competencies.section-sm
+   {:style {:background "var(--color-surface-sunken)"}}
+   [:div.container
+    (ui/section-header view "competencies"
+                       {:eyebrow "Expertise"
+                        :title "Core Competencies"
+                        :subtitle "A honest self-assessment of where I deliver the most value."})
+    [:div.card.reveal {:style {:max-width "48rem" :margin "0 auto"}}
+     [:div.skill-bars
+      (for [skill (:hardSkills view)]
+        (let [level (or (:level skill) 0)]
+          ^{:key (:subject skill)}
+          [:div.skill-bar-item
+           [:div.skill-bar-header
+            [:span.skill-bar-name (:subject skill)]
+            [:span.skill-bar-level (str level "%")]]
+           [:div.skill-bar-track
+            [:div.skill-bar-fill {:style {:width "0%"} :data-width (str level "%")}]]
+           (when (:desc skill)
+             (ui/rich :p.skill-bar-desc (str/replace (:desc skill) #"(?i)<br\s*/?>" "\n")))]))]]]])
+
+(def category-icons
+  {"data-analysis" "chart"
+   "software-engineering" "code"
+   "languages" "globe"
+   "personality" "heart"})
+
+(defn skills-view [view]
+  (let [skills-data (:skillsData view)]
+    [:section#skills.section
+     [:div.container
+      (ui/section-header view "skills"
+                         {:eyebrow "What I Bring"
+                          :title "Skills & Expertise"
+                          :subtitle "Beyond tools and technologies — the thinking, values, and communication that shape how I work."})
+      [:div.skills-grid
+       (for [[key category] skills-data]
+         (let [k (name key)]
+           ^{:key k}
+           [:article.skill-category.reveal
+            [:div.skill-category-header
+             [:div {:style {:display "flex" :align-items "center" :gap "var(--space-3)" :margin-bottom "var(--space-2)"}}
+              [:span.about-icon {:style {:width "2.5rem" :height "2.5rem" :margin-bottom "0" :border-radius "var(--radius-lg)"}}
+               (ui/icon (get category-icons k "sparkles"))]
+              [:h3.skill-category-title (:title category)]]
+             (when (:subheader category)
+               [:p.skill-category-subtitle (:subheader category)])]
+            [:div.skill-items
+             (for [s (:sections category)]
+               ^{:key (:section s)}
+               [:div.skill-item
+                [:h4.skill-item-name (:section s)]
+                (ui/rich :p.skill-item-desc (:description s))])]]))]]]))
+
+(defn programming-view [view]
+  (let [nodes (util/sort-by-xp-desc (get-in view [:progSkills :nodes]))]
+    [:section#programming.section-sm
+     {:style {:background "var(--color-surface-sunken)"}}
+     [:div.container
+      (ui/section-header view "programming"
+                         {:eyebrow "Toolbox"
+                          :title "Programming Languages"
+                          :subtitle "Languages I reach for, with years of hands-on experience and the ecosystems I know best."})
+      [:div.prog-grid
+       (for [node nodes]
+         ^{:key (:name node)}
+         [:article.prog-card.reveal
+          [:div.prog-card-header
+           [:h3.prog-name (:name node)]
+           (when-let [label (util/xp-label (:xp node))]
+             [:span.prog-xp label])]
+          (when (:projects node)
+            [:p.prog-detail {:dangerouslySetInnerHTML {:__html (str "<strong>Projects:</strong> " (rt/escape-html (:projects node)))}}])
+          (when (:level node)
+            (ui/html :p.prog-detail
+                     (str "<strong>Level:</strong> " (rt/escape-html (:level node))
+                          (when (:levelUrl node)
+                            (str " <a href=\"" (rt/escape-html (:levelUrl node))
+                                 "\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--color-primary);font-weight:500;\">Reference</a>")))))
+          (when (:packages node)
+            [:div.prog-packages
+             (for [p (str/split (:packages node) #",")]
+               (let [trimmed (str/trim p)]
+                 (when (seq trimmed) ^{:key trimmed} [:span.prog-package trimmed])))])])]]]))
+
+(defn about-view [view]
+  (let [skills-data (:skillsData view)
+        personality (:personality skills-data)
+        languages (:languages skills-data)
+        flag-map {"French" "🇫🇷" "English" "🇬🇧" "German" "🇩🇪" "Vietnamese" "🇻🇳"}
+        personality-icons {"Authentic" "shield" "Helpful" "heart" "Sound" "check"}]
+    [:section#about.section
+     [:div.container
+      (ui/section-header view "about"
+                         {:eyebrow "Beyond the Resume"
+                          :title "How I Work"
+                          :subtitle "The values and traits that define my approach — because we are more than our titles."})
+      (when (seq (:sections personality))
+        [:div.about-grid
+         (for [s (:sections personality)]
+           ^{:key (:section s)}
+           [:article.about-card.reveal
+            [:div.about-icon (ui/icon (get personality-icons (:section s) "user"))]
+            [:h3.about-card-title (:section s)]
+            (ui/rich :p.about-card-desc (:description s))])])
+      (when (seq (:sections languages))
+        [:<>
+         [:div.section-header.reveal {:style {:margin-top "var(--space-16)"}}
+          [:span.section-eyebrow "Communication"]
+          [:h2.section-title "Languages"]
+          [:p.section-subtitle (or (:subheader languages) "")]]
+         [:div.lang-grid
+          (for [s (:sections languages)]
+            ^{:key (:section s)}
+            [:div.lang-card.reveal
+             [:span.lang-flag (get flag-map (:section s) "🌐")]
+             [:div
+              [:h3.lang-name (:section s)]
+              (ui/rich :p.lang-level (:description s))]])]])]]))
+
+(defn contact-view [view]
+  (let [person (:person view)
+        content (get-in view [:sections :contact])
+        linkedin (first (filter #(= "linkedin" (:icon %)) (:links person)))]
+    [:section#contact.contact
+     [:div.container
+      [:div.contact-inner
+       [:h2.contact-title (or (:title content) "Let's build something meaningful")]
+       [:p.contact-subtitle (or (:subtitle content) "")]
+       [:div.contact-actions
+        [:a.btn.btn-primary {:href (str "mailto:" (:email person))}
+         (ui/icon "mail") [:span (:email person)]]
+        (when linkedin
+          [:a.btn.btn-secondary {:href (:url linkedin) :target "_blank" :rel "noopener noreferrer"}
+           (ui/icon "linkedin") [:span "Connect on LinkedIn"]])]
+       (ui/social-links (filter #(not= "mail" (:icon %)) (:links person)) "contact-social")]]]))

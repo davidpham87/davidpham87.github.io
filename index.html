@@ -15,23 +15,17 @@
       (() => {
         try {
           const theme = localStorage.getItem("cv-theme");
-          if (theme === "gemini" || theme === "apple") document.documentElement.dataset.theme = theme;
+          const valid = ["gemini", "apple", "cyberpunk", "mono", "sunset"];
+          if (valid.includes(theme)) document.documentElement.dataset.theme = theme;
         } catch {}
       })();
     </script>
     <link rel="stylesheet" href="/css/fonts.css" type="text/css">
     <link rel="stylesheet" href="/css/modern.css" type="text/css">
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "/js/vendor/three.module.min.js",
-          "three/addons/": "/js/vendor/addons/"
-        }
-      }
-    </script>
     <title>David Pham — Quantitative Analyst & Software Engineer</title>
   </head>
   <body>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
     <noscript>
       <div style="max-width:40rem;margin:4rem auto;padding:2rem;text-align:center;font-family:system-ui,sans-serif;">
         <h1 style="font-size:1.5rem;margin-bottom:1rem;">David Pham</h1>
@@ -48,7 +42,6 @@
         <p>Loading…</p>
       </div>
     </div>
-    <div id="settings-root"></div>
-    <script src="/js/modern.js" type="text/javascript"></script>
+    <script src="/js/app/main.js" type="text/javascript"></script>
   </body>
 </html>

@@ -122,6 +122,137 @@
   --embedding-skill: #248a3d;
 }
 
+/* ---------- Cyberpunk Theme — dark, neon, monospace ---------- */
+:root[data-theme="cyberpunk"] {
+  --color-primary: #00f0ff;
+  --color-primary-hover: #00c8d4;
+  --color-primary-soft: rgb(0 240 255 / 0.1);
+  --color-primary-muted: #007a80;
+  --color-accent: #ff2a6d;
+  --color-accent-hover: #ff5c8a;
+  --color-accent-soft: rgb(255 42 109 / 0.12);
+  --color-bg: #0a0a0f;
+  --color-surface: #12121a;
+  --color-surface-raised: #1a1a25;
+  --color-surface-sunken: #08080c;
+  --color-text: #e0e0e0;
+  --color-text-secondary: #a0a0b0;
+  --color-text-muted: #606070;
+  --color-text-inverse: #0a0a0f;
+  --color-border: #2a2a3a;
+  --color-border-strong: #3a3a4a;
+  --color-success: #00ff9f;
+  --color-success-soft: rgb(0 255 159 / 0.1);
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0.02em;
+  --tracking-wide: 0.08em;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-full: 0;
+  --shadow-sm: 0 0 8px rgb(0 240 255 / 0.15);
+  --shadow-md: 0 0 16px rgb(0 240 255 / 0.2), 0 0 4px rgb(255 42 109 / 0.1);
+  --shadow-lg: 0 0 24px rgb(0 240 255 / 0.25), 0 0 8px rgb(255 42 109 / 0.15);
+  --shadow-xl: 0 0 40px rgb(0 240 255 / 0.3), 0 0 16px rgb(255 42 109 / 0.2);
+  --shadow-glow: 0 0 12px rgb(0 240 255 / 0.4), 0 0 4px rgb(0 240 255 / 0.6);
+  --gradient-accent: linear-gradient(135deg, #00f0ff 0%, #ff2a6d 50%, #f9f871 100%);
+  --nav-background: rgb(10 10 15 / 0.92);
+  --embedding-company: #00f0ff;
+  --embedding-education: #ff2a6d;
+  --embedding-skill: #f9f871;
+  color-scheme: dark;
+}
+
+/* ---------- Mono Theme — stark black & white, high contrast ---------- */
+:root[data-theme="mono"] {
+  --color-primary: #000000;
+  --color-primary-hover: #333333;
+  --color-primary-soft: #f0f0f0;
+  --color-primary-muted: #999999;
+  --color-accent: #000000;
+  --color-accent-hover: #333333;
+  --color-accent-soft: #e8e8e8;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-raised: #fafafa;
+  --color-surface-sunken: #f0f0f0;
+  --color-text: #000000;
+  --color-text-secondary: #333333;
+  --color-text-muted: #666666;
+  --color-text-inverse: #ffffff;
+  --color-border: #000000;
+  --color-border-strong: #000000;
+  --color-success: #000000;
+  --color-success-soft: #e8e8e8;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --tracking-tight: -0.04em;
+  --tracking-normal: -0.01em;
+  --tracking-wide: 0.04em;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-full: 0;
+  --shadow-sm: 2px 2px 0 #000000;
+  --shadow-md: 4px 4px 0 #000000;
+  --shadow-lg: 6px 6px 0 #000000;
+  --shadow-xl: 8px 8px 0 #000000;
+  --shadow-glow: 4px 4px 0 #000000;
+  --gradient-accent: linear-gradient(135deg, #000000 0%, #333333 100%);
+  --nav-background: rgb(255 255 255 / 0.95);
+  --embedding-company: #000000;
+  --embedding-education: #555555;
+  --embedding-skill: #999999;
+  color-scheme: light;
+}
+
+/* ---------- Sunset Theme — warm dark gradients ---------- */
+:root[data-theme="sunset"] {
+  --color-primary: #ff6b35;
+  --color-primary-hover: #ff8c5a;
+  --color-primary-soft: rgb(255 107 53 / 0.15);
+  --color-primary-muted: #cc5529;
+  --color-accent: #c44dff;
+  --color-accent-hover: #d77aff;
+  --color-accent-soft: rgb(196 77 255 / 0.15);
+  --color-bg: #1a0f1e;
+  --color-surface: #251530;
+  --color-surface-raised: #2d1a3a;
+  --color-surface-sunken: #120a15;
+  --color-text: #f5e6ff;
+  --color-text-secondary: #c9a8dd;
+  --color-text-muted: #8a6a9e;
+  --color-text-inverse: #1a0f1e;
+  --color-border: #3d2650;
+  --color-border-strong: #4d3260;
+  --color-success: #39ff14;
+  --color-success-soft: rgb(57 255 20 / 0.1);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  --radius-2xl: 2.5rem;
+  --shadow-sm: 0 2px 8px rgb(255 107 53 / 0.1);
+  --shadow-md: 0 4px 16px rgb(255 107 53 / 0.15), 0 2px 8px rgb(196 77 255 / 0.1);
+  --shadow-lg: 0 8px 32px rgb(255 107 53 / 0.2), 0 4px 16px rgb(196 77 255 / 0.15);
+  --shadow-xl: 0 16px 48px rgb(255 107 53 / 0.25), 0 8px 24px rgb(196 77 255 / 0.2);
+  --shadow-glow: 0 0 20px rgb(255 107 53 / 0.3), 0 0 40px rgb(196 77 255 / 0.15);
+  --gradient-accent: linear-gradient(135deg, #ff6b35 0%, #c44dff 50%, #ff2a6d 100%);
+  --nav-background: rgb(26 15 30 / 0.9);
+  --embedding-company: #ff6b35;
+  --embedding-education: #c44dff;
+  --embedding-skill: #ffd166;
+  color-scheme: dark;
+}
+
 /* ---------- Reset & Base ---------- */
 *,
 *::before,
@@ -2714,4 +2845,1088 @@ header[id] {
   .settings-dialog {
     display: none !important;
   }
+}
+
+/* ==========================================================================
+   Background Animation Canvas
+   ========================================================================== */
+
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+:root[data-theme="cyberpunk"] #bg-canvas {
+  opacity: 0.4;
+}
+
+:root[data-theme="mono"] #bg-canvas {
+  opacity: 0.15;
+}
+
+:root[data-theme="sunset"] #bg-canvas {
+  opacity: 0.5;
+}
+
+/* ==========================================================================
+   Cyberpunk Theme Overrides
+   ========================================================================== */
+
+:root[data-theme="cyberpunk"] body {
+  text-transform: none;
+  letter-spacing: var(--tracking-normal);
+}
+
+:root[data-theme="cyberpunk"] .hero-name {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 20px rgb(0 240 255 / 0.5), 0 0 40px rgb(0 240 255 / 0.3);
+}
+
+:root[data-theme="cyberpunk"] .hero-name .accent {
+  color: var(--color-accent);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  text-shadow: 0 0 20px rgb(255 42 109 / 0.6), 0 0 40px rgb(255 42 109 / 0.3);
+}
+
+:root[data-theme="cyberpunk"] .hero-greeting,
+:root[data-theme="cyberpunk"] .section-eyebrow,
+:root[data-theme="cyberpunk"] .settings-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-primary);
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  padding: 0.25rem 0.75rem;
+  text-shadow: 0 0 8px rgb(0 240 255 / 0.6);
+  box-shadow: 0 0 8px rgb(0 240 255 / 0.2), inset 0 0 8px rgb(0 240 255 / 0.05);
+}
+
+:root[data-theme="cyberpunk"] .timeline-card,
+:root[data-theme="cyberpunk"] .edu-card,
+:root[data-theme="cyberpunk"] .cert-card,
+:root[data-theme="cyberpunk"] .skill-category,
+:root[data-theme="cyberpunk"] .prog-card,
+:root[data-theme="cyberpunk"] .about-card,
+:root[data-theme="cyberpunk"] .lang-card,
+:root[data-theme="cyberpunk"] .card {
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  box-shadow: var(--shadow-md);
+  background: var(--color-surface);
+  position: relative;
+}
+
+:root[data-theme="cyberpunk"] .timeline-card::before,
+:root[data-theme="cyberpunk"] .edu-card::before,
+:root[data-theme="cyberpunk"] .cert-card::before,
+:root[data-theme="cyberpunk"] .skill-category::before,
+:root[data-theme="cyberpunk"] .prog-card::before,
+:root[data-theme="cyberpunk"] .about-card::before,
+:root[data-theme="cyberpunk"] .lang-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent), transparent);
+}
+
+:root[data-theme="cyberpunk"] .btn-primary {
+  background: var(--color-primary);
+  color: var(--color-bg);
+  border: 1px solid var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: var(--weight-bold);
+  box-shadow: 0 0 12px rgb(0 240 255 / 0.4);
+}
+
+:root[data-theme="cyberpunk"] .btn-primary:hover {
+  background: transparent;
+  color: var(--color-primary);
+  box-shadow: 0 0 20px rgb(0 240 255 / 0.6), inset 0 0 12px rgb(0 240 255 / 0.1);
+}
+
+:root[data-theme="cyberpunk"] .btn-secondary {
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+:root[data-theme="cyberpunk"] .btn-secondary:hover {
+  background: var(--color-accent);
+  color: var(--color-bg);
+  box-shadow: 0 0 16px rgb(255 42 109 / 0.5);
+}
+
+:root[data-theme="cyberpunk"] .tag,
+:root[data-theme="cyberpunk"] .prog-package {
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+}
+
+:root[data-theme="cyberpunk"] .skill-bar-track {
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+  height: 0.5rem;
+}
+
+:root[data-theme="cyberpunk"] .skill-bar-fill {
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  box-shadow: 0 0 8px rgb(0 240 255 / 0.5);
+}
+
+:root[data-theme="cyberpunk"] .nav {
+  border-bottom: 1px solid var(--color-primary);
+  box-shadow: 0 1px 12px rgb(0 240 255 / 0.2);
+}
+
+:root[data-theme="cyberpunk"] .nav-brand span {
+  color: var(--color-accent);
+}
+
+:root[data-theme="cyberpunk"] .nav-link {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: var(--text-xs);
+}
+
+:root[data-theme="cyberpunk"] .nav-link.active {
+  color: var(--color-primary);
+  text-shadow: 0 0 8px rgb(0 240 255 / 0.6);
+}
+
+:root[data-theme="cyberpunk"] .nav-link.active::after {
+  background: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-primary);
+}
+
+:root[data-theme="cyberpunk"] .contact {
+  background: linear-gradient(135deg, #0a0a0f 0%, #1a0a1e 50%, #0a0a0f 100%);
+  border-top: 1px solid var(--color-accent);
+}
+
+:root[data-theme="cyberpunk"] .contact-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 20px rgb(255 42 109 / 0.5);
+}
+
+:root[data-theme="cyberpunk"] .footer {
+  border-top: 1px solid var(--color-border);
+}
+
+:root[data-theme="cyberpunk"] .timeline-marker {
+  background: var(--color-bg);
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 0 12px rgb(0 240 255 / 0.5);
+}
+
+:root[data-theme="cyberpunk"] .timeline-item.current .timeline-marker {
+  background: var(--color-primary);
+  box-shadow: 0 0 20px rgb(0 240 255 / 0.8);
+}
+
+:root[data-theme="cyberpunk"] .timeline::before {
+  background: linear-gradient(180deg, var(--color-primary), var(--color-accent));
+}
+
+:root[data-theme="cyberpunk"] .social-link {
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+:root[data-theme="cyberpunk"] .social-link:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 12px rgb(0 240 255 / 0.3);
+}
+
+:root[data-theme="cyberpunk"] .settings-theme-option {
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+}
+
+:root[data-theme="cyberpunk"] .settings-theme-option.is-selected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 12px rgb(0 240 255 / 0.3);
+}
+
+/* ==========================================================================
+   Mono Theme Overrides
+   ========================================================================== */
+
+:root[data-theme="mono"] .hero-name {
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="mono"] .hero-name .accent {
+  color: var(--color-text);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  -webkit-text-stroke: 2px var(--color-text);
+}
+
+:root[data-theme="mono"] .hero-greeting,
+:root[data-theme="mono"] .section-eyebrow,
+:root[data-theme="mono"] .settings-eyebrow {
+  background: var(--color-text);
+  color: var(--color-bg);
+  padding: 0.25rem 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: var(--weight-bold);
+}
+
+:root[data-theme="mono"] .timeline-card,
+:root[data-theme="mono"] .edu-card,
+:root[data-theme="mono"] .cert-card,
+:root[data-theme="mono"] .skill-category,
+:root[data-theme="mono"] .prog-card,
+:root[data-theme="mono"] .about-card,
+:root[data-theme="mono"] .lang-card,
+:root[data-theme="mono"] .card {
+  border: 2px solid var(--color-text);
+  box-shadow: var(--shadow-md);
+  background: var(--color-surface);
+}
+
+:root[data-theme="mono"] .btn-primary {
+  background: var(--color-text);
+  color: var(--color-bg);
+  border: 2px solid var(--color-text);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme="mono"] .btn-primary:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="mono"] .btn-secondary {
+  border: 2px solid var(--color-text);
+  color: var(--color-text);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme="mono"] .btn-secondary:hover {
+  background: var(--color-text);
+  color: var(--color-bg);
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="mono"] .tag,
+:root[data-theme="mono"] .prog-package {
+  border: 1px solid var(--color-text);
+  background: transparent;
+  color: var(--color-text);
+  text-transform: uppercase;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-xs);
+}
+
+:root[data-theme="mono"] .skill-bar-track {
+  background: var(--color-bg);
+  border: 2px solid var(--color-text);
+  height: 1rem;
+}
+
+:root[data-theme="mono"] .skill-bar-fill {
+  background: var(--color-text);
+}
+
+:root[data-theme="mono"] .nav {
+  border-bottom: 3px solid var(--color-text);
+}
+
+:root[data-theme="mono"] .nav-brand {
+  font-weight: var(--weight-extrabold);
+  text-transform: uppercase;
+}
+
+:root[data-theme="mono"] .nav-link {
+  text-transform: uppercase;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.05em;
+  font-size: var(--text-xs);
+}
+
+:root[data-theme="mono"] .nav-link.active::after {
+  background: var(--color-text);
+  height: 3px;
+}
+
+:root[data-theme="mono"] .contact {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+:root[data-theme="mono"] .contact-title {
+  color: var(--color-bg);
+  text-transform: uppercase;
+  font-weight: var(--weight-extrabold);
+}
+
+:root[data-theme="mono"] .contact-subtitle {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme="mono"] .contact .btn-primary {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-color: var(--color-bg);
+}
+
+:root[data-theme="mono"] .contact .btn-secondary {
+  border-color: var(--color-bg);
+  color: var(--color-bg);
+}
+
+:root[data-theme="mono"] .contact .social-link {
+  border-color: var(--color-bg);
+  color: var(--color-bg);
+}
+
+:root[data-theme="mono"] .footer {
+  border-top: 3px solid var(--color-text);
+}
+
+:root[data-theme="mono"] .timeline-marker {
+  background: var(--color-bg);
+  border: 3px solid var(--color-text);
+}
+
+:root[data-theme="mono"] .timeline-item.current .timeline-marker {
+  background: var(--color-text);
+}
+
+:root[data-theme="mono"] .timeline::before {
+  background: var(--color-text);
+  width: 3px;
+}
+
+:root[data-theme="mono"] .social-link {
+  border: 2px solid var(--color-text);
+  color: var(--color-text);
+}
+
+:root[data-theme="mono"] .social-link:hover {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+:root[data-theme="mono"] .settings-theme-option {
+  border: 2px solid var(--color-text);
+  border-radius: 0;
+}
+
+:root[data-theme="mono"] .settings-theme-option.is-selected {
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme="mono"] .section-title {
+  text-transform: uppercase;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.02em;
+}
+
+/* ==========================================================================
+   Sunset Theme Overrides
+   ========================================================================== */
+
+:root[data-theme="sunset"] .hero-name .accent {
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-theme="sunset"] .hero::before {
+  background: radial-gradient(circle at 20% 30%, rgb(255 107 53 / 0.15) 0%, transparent 50%);
+}
+
+:root[data-theme="sunset"] .hero::after {
+  background: radial-gradient(circle at 80% 70%, rgb(196 77 255 / 0.12) 0%, transparent 50%);
+}
+
+:root[data-theme="sunset"] .timeline-card,
+:root[data-theme="sunset"] .edu-card,
+:root[data-theme="sunset"] .cert-card,
+:root[data-theme="sunset"] .skill-category,
+:root[data-theme="sunset"] .prog-card,
+:root[data-theme="sunset"] .about-card,
+:root[data-theme="sunset"] .lang-card,
+:root[data-theme="sunset"] .card {
+  border: 1px solid var(--color-border);
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-raised) 100%);
+  box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="sunset"] .btn-primary {
+  background: var(--gradient-accent);
+  color: #ffffff;
+  border: none;
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-glow);
+}
+
+:root[data-theme="sunset"] .btn-primary:hover {
+  box-shadow: var(--shadow-xl);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="sunset"] .tag,
+:root[data-theme="sunset"] .prog-package {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border: 1px solid rgb(255 107 53 / 0.3);
+}
+
+:root[data-theme="sunset"] .skill-bar-fill {
+  background: var(--gradient-accent);
+  box-shadow: 0 0 12px rgb(255 107 53 / 0.4);
+}
+
+:root[data-theme="sunset"] .nav {
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(16px);
+}
+
+:root[data-theme="sunset"] .nav-brand span {
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-theme="sunset"] .nav-link.active {
+  color: var(--color-primary);
+}
+
+:root[data-theme="sunset"] .nav-link.active::after {
+  background: var(--gradient-accent);
+}
+
+:root[data-theme="sunset"] .contact {
+  background: linear-gradient(135deg, #1a0f1e 0%, #2d1a3a 50%, #1a0f1e 100%);
+  border-top: 1px solid var(--color-border);
+}
+
+:root[data-theme="sunset"] .contact-title {
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-theme="sunset"] .timeline-marker {
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 0 12px rgb(255 107 53 / 0.4);
+}
+
+:root[data-theme="sunset"] .timeline-item.current .timeline-marker {
+  background: var(--color-primary);
+  box-shadow: 0 0 20px rgb(255 107 53 / 0.6);
+}
+
+:root[data-theme="sunset"] .timeline::before {
+  background: linear-gradient(180deg, var(--color-primary), var(--color-accent));
+}
+
+:root[data-theme="sunset"] .social-link:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 16px rgb(255 107 53 / 0.3);
+}
+
+:root[data-theme="sunset"] .section-eyebrow,
+:root[data-theme="sunset"] .settings-eyebrow {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border: 1px solid rgb(255 107 53 / 0.3);
+}
+
+/* ==========================================================================
+   Cosmograph Map Styles
+   ========================================================================== */
+
+.cosmograph-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cosmograph-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.cosmograph-meta-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.cosmograph-cache-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  font-family: var(--font-mono);
+}
+
+.cosmograph-meta-note {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.cosmograph-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.cosmograph-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cosmograph-legend-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-full);
+  display: inline-block;
+}
+
+.cosmograph-legend-dot.company { background: var(--embedding-company); }
+.cosmograph-legend-dot.education { background: var(--embedding-education); }
+.cosmograph-legend-dot.skill { background: var(--embedding-skill); }
+
+.cosmograph-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.cosmograph-filters {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.cosmograph-filter {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.cosmograph-filter:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.cosmograph-filter[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.cosmograph-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cosmograph-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.cosmograph-action {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.cosmograph-action:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.cosmograph-action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cosmograph-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: var(--space-4);
+  min-height: 540px;
+}
+
+@media (max-width: 900px) {
+  .cosmograph-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cosmograph-visual {
+  position: relative;
+  min-height: 540px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-sunken);
+}
+
+.cosmograph-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.cosmograph-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cosmograph-canvas-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8);
+  text-align: center;
+  z-index: 1;
+}
+
+.cosmograph-canvas-placeholder h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.cosmograph-canvas-placeholder p {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  max-width: 36ch;
+}
+
+.cosmograph-canvas-placeholder small {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.cosmograph-load {
+  margin-top: var(--space-2);
+}
+
+.cosmograph-tooltip {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  font-size: var(--text-xs);
+  max-width: 220px;
+}
+
+.cosmograph-tooltip strong {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.cosmograph-tooltip span,
+.cosmograph-tooltip {
+  color: var(--color-text-secondary);
+}
+
+.cosmograph-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.cosmograph-search-input {
+  width: 100%;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.cosmograph-search-input:focus {
+  border-color: var(--color-primary);
+}
+
+.cosmograph-search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.cosmograph-details {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  min-height: 120px;
+}
+
+.cosmograph-details-empty h3 {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-2);
+  color: var(--color-text);
+}
+
+.cosmograph-details-empty p {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-relaxed);
+}
+
+.cosmograph-detail-type {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.625rem;
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-2);
+}
+
+.cosmograph-detail-title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+.cosmograph-detail-group {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.cosmograph-detail-description {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.cosmograph-detail-link {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-primary);
+  font-weight: var(--weight-medium);
+}
+
+.cosmograph-list-count {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.cosmograph-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow-y: auto;
+  max-height: 300px;
+  padding-right: var(--space-1);
+}
+
+.cosmograph-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: var(--font-sans);
+  transition: all var(--transition-fast);
+}
+
+.cosmograph-list-item:hover {
+  background: var(--color-surface-sunken);
+}
+
+.cosmograph-list-item.is-selected {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.cosmograph-list-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.cosmograph-list-dot.company { background: var(--embedding-company); }
+.cosmograph-list-dot.education { background: var(--embedding-education); }
+.cosmograph-list-dot.skill { background: var(--embedding-skill); }
+
+.cosmograph-list-item > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cosmograph-list-label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cosmograph-list-group {
+  font-size: 0.625rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cosmograph-empty-list {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.cosmograph-footnote {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-relaxed);
+  max-width: 80ch;
+}
+
+/* Cyberpunk cosmograph overrides */
+:root[data-theme="cyberpunk"] .cosmograph-filter {
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+}
+
+:root[data-theme="cyberpunk"] .cosmograph-filter[aria-pressed="true"] {
+  box-shadow: 0 0 12px rgb(0 240 255 / 0.4);
+}
+
+:root[data-theme="cyberpunk"] .cosmograph-action {
+  border-radius: 0;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+
+:root[data-theme="cyberpunk"] .cosmograph-visual {
+  border-radius: 0;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 20px rgb(0 240 255 / 0.15);
+}
+
+:root[data-theme="cyberpunk"] .cosmograph-cache-badge {
+  border-radius: 0;
+  border: 1px solid var(--color-primary);
+  background: transparent;
+  text-transform: uppercase;
+}
+
+:root[data-theme="cyberpunk"] .cosmograph-list-item {
+  border-radius: 0;
+}
+
+:root[data-theme="cyberpunk"] .cosmograph-list-item.is-selected {
+  border-left: 3px solid var(--color-primary);
+  box-shadow: 0 0 8px rgb(0 240 255 / 0.2);
+}
+
+:root[data-theme="cyberpunk"] .cosmograph-search-input,
+:root[data-theme="cyberpunk"] .cosmograph-details {
+  border-radius: 0;
+}
+
+/* Mono cosmograph overrides */
+:root[data-theme="mono"] .cosmograph-filter {
+  border-radius: 0;
+  border-width: 2px;
+  border-color: var(--color-text);
+  text-transform: uppercase;
+  font-weight: var(--weight-semibold);
+}
+
+:root[data-theme="mono"] .cosmograph-filter[aria-pressed="true"] {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+:root[data-theme="mono"] .cosmograph-action {
+  border-radius: 0;
+  border: 2px solid var(--color-text);
+  text-transform: uppercase;
+  font-weight: var(--weight-semibold);
+}
+
+:root[data-theme="mono"] .cosmograph-visual {
+  border-radius: 0;
+  border: 2px solid var(--color-text);
+}
+
+:root[data-theme="mono"] .cosmograph-cache-badge {
+  border-radius: 0;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: var(--weight-bold);
+}
+
+:root[data-theme="mono"] .cosmograph-list-item {
+  border-radius: 0;
+  border: 1px solid transparent;
+}
+
+:root[data-theme="mono"] .cosmograph-list-item.is-selected {
+  border: 2px solid var(--color-text);
+  background: var(--color-bg);
+}
+
+:root[data-theme="mono"] .cosmograph-search-input,
+:root[data-theme="mono"] .cosmograph-details {
+  border-radius: 0;
+  border: 2px solid var(--color-text);
+}
+
+/* Sunset cosmograph overrides */
+:root[data-theme="sunset"] .cosmograph-filter[aria-pressed="true"] {
+  background: var(--gradient-accent);
+  border-color: transparent;
+  box-shadow: var(--shadow-glow);
+}
+
+:root[data-theme="sunset"] .cosmograph-visual {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-lg);
+}
+
+:root[data-theme="sunset"] .cosmograph-cache-badge {
+  background: var(--color-primary-soft);
+  border: 1px solid rgb(255 107 53 / 0.3);
+}
+
+/* Settings swatches for new themes */
+.settings-swatch.cyberpunk {
+  background: #0a0a0f;
+}
+
+.settings-swatch.cyberpunk .settings-swatch-surface {
+  background: #12121a;
+}
+
+.settings-swatch.cyberpunk .settings-swatch-accent {
+  background: linear-gradient(135deg, #00f0ff, #ff2a6d);
+}
+
+.settings-swatch.mono {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.settings-swatch.mono .settings-swatch-surface {
+  background: #f0f0f0;
+}
+
+.settings-swatch.mono .settings-swatch-accent {
+  background: #000000;
+}
+
+.settings-swatch.sunset {
+  background: #1a0f1e;
+}
+
+.settings-swatch.sunset .settings-swatch-surface {
+  background: #251530;
+}
+
+.settings-swatch.sunset .settings-swatch-accent {
+  background: linear-gradient(135deg, #ff6b35, #c44dff);
 }
