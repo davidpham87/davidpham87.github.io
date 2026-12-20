@@ -26,7 +26,7 @@ const cache = await json("data/embedding-cache.json");
 test("config is valid, namespaced, and uses stable organization references", () => {
   assert.equal(validateConfig(config), true);
   assert.equal(config["cv/style"].theme, "gemini");
-  assert.deepEqual(config["cv/style"]["available-themes"], ["gemini", "apple"]);
+  assert.deepEqual(config["cv/style"]["available-themes"], ["gemini", "apple", "cyberpunk", "mono", "sunset"]);
   const records = ["cv/organizations", "cv/history", "cv/skills", "cv/sections"].flatMap((key) => config[key]);
   const uuids = records.map((item) => item["item/uuid"]);
   assert.ok(uuids.every((uuid) => /^[a-f0-9-]{36}$/.test(uuid)));
@@ -128,7 +128,7 @@ test("checked-in UMAP positions reproduce deterministically from the int8 cache"
   assert.deepEqual(rounded, map.nodes.map((node) => node.position));
 });
 
-test("all job logos, education banners, and vendor assets exist locally", async () => {
+test("all job logos and education banners exist locally", async () => {
   for (const meta of Object.values(generated.companies)) {
     assert.ok(meta.logo, "Every role must have a company logo");
     assert.ok(await exists(meta.logo), meta.logo);
@@ -142,27 +142,19 @@ test("all job logos, education banners, and vendor assets exist locally", async 
     if (node.logo) assert.ok(await exists(node.logo), node.logo);
     if (node.image) assert.ok(await exists(node.image), node.image);
   }
-  for (const path of [
-    "js/vendor/three.module.min.js",
-    "js/vendor/addons/controls/OrbitControls.js",
-    "js/vendor/THREE-LICENSE.txt",
-  ]) {
-    assert.ok(await exists(path), path);
-  }
 });
 
 test("HTML defaults to Gemini, initializes saved themes early, and uses local assets", async () => {
   const html = await readFile(new URL("index.html", root), "utf8");
   assert.match(html, /<html lang="en" data-theme="gemini">/);
   assert.match(html, /localStorage\.getItem\("cv-theme"\)/);
-  assert.match(html, /id="settings-root"/);
-  assert.match(html, /type="importmap"/);
-  assert.match(html, /\/js\/vendor\/three\.module\.min\.js/);
-  assert.match(html, /\/js\/modern\.js/);
+  assert.match(html, /id="bg-canvas"/);
+  assert.match(html, /\/js\/app\/main\.js/);
   assert.match(html, /\/css\/modern\.css/);
   assert.match(html, /\/css\/fonts\.css/);
   assert.match(html, /\/fonts\/inter-latin\.woff2/);
   assert.doesNotMatch(html, /cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com/);
+  assert.doesNotMatch(html, /type="importmap"/);
   for (const path of [
     "css/fonts.css",
     "fonts/inter-latin.woff2",
@@ -176,8 +168,8 @@ test("HTML defaults to Gemini, initializes saved themes early, and uses local as
   }
 });
 
-test("active rendering uses generated data and migrated legacy inputs are removed", async () => {
-  const source = await readFile(new URL("js/modern.js", root), "utf8");
+test("ClojureScript sources fetch generated data and legacy inputs stay removed", async () => {
+  const source = await readFile(new URL("src/cv/data.cljs", root), "utf8");
   assert.match(source, /data\/cv\.generated\.json/);
   assert.match(source, /data\/embedding-map\.json/);
   assert.doesNotMatch(source, /data\/work_xp|data\/work_desc|data\/formal_education|data\/continuing_education|data\/hard_skills|data\/programming_skills|data\/skills\.json|data\/companies\.json/);

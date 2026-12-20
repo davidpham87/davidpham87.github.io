@@ -12,7 +12,10 @@
     },
     "available-themes": [
       "gemini",
-      "apple"
+      "apple",
+      "cyberpunk",
+      "mono",
+      "sunset"
     ]
   },
   "cv/person": {
@@ -1090,7 +1093,7 @@
       "section/id": "embedding-map",
       "section/eyebrow": "Semantic view",
       "section/title": "My career in embedding space",
-      "section/subtitle": "Companies, education, and skills mapped from their meaning—not from a hand-drawn org chart. Drag to explore the sphere and select a node to learn more.",
+      "section/subtitle": "Companies, education, and skills mapped from their meaning—not from a hand-drawn org chart. Drag to orbit the 3D graph and select a node to learn more.",
       "section/nav-label": "3D map"
     },
     {

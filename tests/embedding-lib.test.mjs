@@ -14,7 +14,6 @@ import {
   buildLinks,
 } from "../scripts/embedding-lib.mjs";
 import { compileCv, buildEmbeddingEntities } from "../scripts/cv-schema.mjs";
-import { nodeMatches } from "../js/embedding-map.js";
 
 const root = new URL("../", import.meta.url);
 async function json(path) {
@@ -112,18 +111,3 @@ test("semantic links are unique and reference valid entities", () => {
   }
 });
 
-test("map filters match type and searchable text", () => {
-  const node = {
-    label: "ZKB",
-    fullName: "Zürcherkantonalbank",
-    type: "company",
-    group: "Professional experience",
-    description: "Senior Risk Engineer in Market Risk",
-  };
-  assert.equal(nodeMatches(node), true);
-  assert.equal(nodeMatches(node, "company"), true);
-  assert.equal(nodeMatches(node, "education"), false);
-  assert.equal(nodeMatches(node, "all", "market risk"), true);
-  assert.equal(nodeMatches(node, "all", "zurcher"), true);
-  assert.equal(nodeMatches(node, "all", "python"), false);
-});
