@@ -74,6 +74,7 @@ function createDom() {
 
   const document = {
     readyState: "complete",
+    title: "",
     createElement: makeElement,
     getElementById(id) { return id === "app" ? app : null; },
     querySelectorAll() { return []; },
@@ -83,9 +84,10 @@ function createDom() {
   return { document, elements, app };
 }
 
-test("modern page renders logos, education banners, and the embedding section", async () => {
+test("modern page renders every configured section from generated data only", async () => {
   const { document, elements } = createDom();
   const errors = [];
+  const requests = [];
   const originalError = console.error;
   console.error = (...args) => errors.push(args);
 
@@ -95,6 +97,7 @@ test("modern page renders logos, education banners, and the embedding section", 
     unobserve() {}
   };
   globalThis.fetch = async (url) => {
+    requests.push(String(url));
     try {
       const content = await readFile(new URL(`../${String(url).replace(/^\//, "")}`, import.meta.url), "utf8");
       return {
@@ -115,11 +118,20 @@ test("modern page renders logos, education banners, and the embedding section", 
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
 
+    assert.deepEqual(requests.sort(), ["data/cv.generated.json", "data/embedding-map.json"]);
     assert.equal(elements.filter((node) => node.classList.contains("company-logo-image")).length, 8);
     assert.equal(elements.filter((node) => node.classList.contains("edu-banner-image")).length, 3);
     assert.equal(elements.filter((node) => node.classList.contains("timeline-company")).length, 8);
+    assert.equal(elements.filter((node) => node.classList.contains("cert-card")).length, 5);
+    assert.equal(elements.filter((node) => node.classList.contains("prog-card")).length, 9);
+    assert.equal(elements.filter((node) => node.classList.contains("skill-bar-item")).length, 10);
     assert.equal(elements.filter((node) => node.classList.contains("embedding-map")).length, 1);
-    assert.equal(elements.filter((node) => node.attributes.id === "embedding-map").length, 1);
+    assert.equal(elements.filter((node) => node.attributes.id === "settings-button").length, 1);
+    const sectionIds = elements.map((node) => node.attributes.id).filter(Boolean);
+    for (const id of ["experience", "education", "certifications", "competencies", "skills", "programming", "embedding-map", "about", "contact"]) {
+      assert.ok(sectionIds.includes(id), `Missing #${id}`);
+    }
+    assert.equal(document.title, "David Pham — Quantitative Analyst & Software Engineer");
     assert.deepEqual(errors, []);
   } finally {
     console.error = originalError;

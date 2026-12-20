@@ -5,6 +5,8 @@
 (function () {
   "use strict";
 
+  let ACTIVE_VIEW = null;
+
   /* ---------- Utilities ---------- */
 
   function el(tag, className, text) {
@@ -49,67 +51,10 @@
     return s;
   }
 
-  function parseCsv(text) {
-    const rows = [];
-    let current = [];
-    let field = "";
-    let inQuotes = false;
-
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (inQuotes) {
-        if (ch === '"') {
-          if (text[i + 1] === '"') {
-            field += '"';
-            i++;
-          } else {
-            inQuotes = false;
-          }
-        } else {
-          field += ch;
-        }
-      } else if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ",") {
-        current.push(field);
-        field = "";
-      } else if (ch === "\n" || ch === "\r") {
-        if (ch === "\r" && text[i + 1] === "\n") i++;
-        current.push(field);
-        field = "";
-        if (current.length > 1 || current[0] !== "") rows.push(current);
-        current = [];
-      } else {
-        field += ch;
-      }
-    }
-    if (field !== "" || current.length > 0) {
-      current.push(field);
-      rows.push(current);
-    }
-
-    if (rows.length === 0) return [];
-    const headers = rows[0].map(function (h) { return h.trim(); });
-    return rows.slice(1).map(function (row) {
-      const obj = {};
-      headers.forEach(function (h, idx) {
-        obj[h] = (row[idx] || "").trim();
-      });
-      return obj;
-    });
-  }
-
   function fetchJson(url) {
     return fetch(url).then(function (r) {
       if (!r.ok) throw new Error("Failed to load " + url);
       return r.json();
-    });
-  }
-
-  function fetchText(url) {
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error("Failed to load " + url);
-      return r.text();
     });
   }
 
@@ -136,6 +81,7 @@
     arrowRight: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
     sparkles: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>',
     user: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    settings: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>',
     layers: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18 a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>',
   };
 
@@ -147,130 +93,113 @@
 
   /* ---------- Section Renderers ---------- */
 
-  function renderHero() {
+  function renderHero(view) {
     const hero = el("header", "hero");
     hero.id = "top";
-
     const container = el("div", "container");
     const grid = el("div", "hero-grid");
-
-    // Content column
     const content = el("div", "hero-content");
+    const person = view.person;
+    const config = view.hero || {};
 
-    const greeting = el("div", "hero-greeting", "Open to new opportunities");
-    content.appendChild(greeting);
-
+    content.appendChild(el("div", "hero-greeting", config.greeting || "Open to new opportunities"));
     const name = el("h1", "hero-name");
-    name.innerHTML = 'David <span class="accent">Pham</span>';
+    name.innerHTML = escapeHtml(person.firstName) + ' <span class="accent">' + escapeHtml(person.lastName) + "</span>";
     content.appendChild(name);
-
-    const title = el("p", "hero-title",
-      "Quantitative Analyst & Software Engineer — turning data into decisions, and ideas into working software.");
-    content.appendChild(title);
-
-    const bio = el("p", "hero-bio",
-      "Mathematician by training, engineer by craft. I build statistical models, automate workflows, and craft interactive experiences — always with a focus on clarity, reliability, and impact.");
-    content.appendChild(bio);
+    content.appendChild(el("p", "hero-title", config.title || person.jobTitle));
+    content.appendChild(el("p", "hero-bio", person.summary));
 
     const actions = el("div", "hero-actions");
-
     const contactBtn = el("a", "btn btn-primary");
     contactBtn.href = "#contact";
-    contactBtn.innerHTML = ICONS.mail + "<span>Get in touch</span>";
+    contactBtn.innerHTML = ICONS.mail + "<span>" + escapeHtml(config.primaryCta || "Get in touch") + "</span>";
     actions.appendChild(contactBtn);
-
     const expBtn = el("a", "btn btn-secondary");
     expBtn.href = "#experience";
-    expBtn.innerHTML = "<span>View experience</span>" + ICONS.arrowRight;
+    expBtn.innerHTML = "<span>" + escapeHtml(config.secondaryCta || "View experience") + "</span>" + ICONS.arrowRight;
     actions.appendChild(expBtn);
-
     content.appendChild(actions);
 
     const social = el("div", "hero-social");
-    const socialLinks = [
-      { icon: "linkedin", href: "https://ch.linkedin.com/in/davidpham87/", label: "LinkedIn" },
-      { icon: "github", href: "https://github.com/davidpham87", label: "GitHub" },
-      { icon: "twitter", href: "https://twitter.com/LittleFunnyGeek", label: "Twitter" },
-      { icon: "mail", href: "mailto:davidpham87@gmail.com", label: "Email" },
-    ];
-    socialLinks.forEach(function (s) {
+    person.links.forEach(function (link) {
       const a = el("a", "social-link");
-      a.href = s.href;
-      a.setAttribute("aria-label", s.label);
-      a.setAttribute("title", s.label);
-      if (s.href.startsWith("http")) {
+      a.href = link.url;
+      a.setAttribute("aria-label", link.label);
+      a.setAttribute("title", link.label);
+      if (link.url.startsWith("http")) {
         a.target = "_blank";
         a.rel = "noopener noreferrer";
       }
-      a.innerHTML = ICONS[s.icon];
+      a.innerHTML = ICONS[link.icon] || ICONS.globe;
       social.appendChild(a);
     });
     content.appendChild(social);
-
     grid.appendChild(content);
 
-    // Photo column
     const photoWrapper = el("div", "hero-photo-wrapper");
     const photo = el("img", "hero-photo");
-    photo.src = "images/photo_casual.jpg";
-    photo.alt = "David Pham";
+    photo.src = config.photo || "images/photo_casual.jpg";
+    photo.alt = person.name;
     photo.width = 256;
     photo.height = 256;
     photoWrapper.appendChild(photo);
-
     const badge = el("div", "hero-photo-badge");
-    badge.innerHTML = '<span class="dot"></span><span>Based in Zurich, CH</span>';
+    badge.innerHTML = '<span class="dot"></span><span>' + escapeHtml(config.photoBadge || person.location) + "</span>";
     photoWrapper.appendChild(badge);
-
     grid.appendChild(photoWrapper);
     container.appendChild(grid);
     hero.appendChild(container);
-
     return hero;
   }
 
-  function renderNav() {
+  function renderNav(view) {
     const nav = el("nav", "nav");
     const container = el("div", "container");
     const inner = el("div", "nav-inner");
-
     const brand = el("a", "nav-brand");
     brand.href = "#top";
-    brand.innerHTML = "David<span>.</span>Pham";
+    brand.innerHTML = escapeHtml(view.person.firstName) + "<span>.</span>" + escapeHtml(view.person.lastName);
     inner.appendChild(brand);
 
     const links = el("ul", "nav-links");
-    const items = [
-      { href: "#experience", label: "Experience" },
-      { href: "#education", label: "Education" },
-      { href: "#skills", label: "Skills" },
-      { href: "#embedding-map", label: "3D map" },
-      { href: "#about", label: "About" },
-    ];
-    items.forEach(function (item) {
+    view.sectionOrder.map(function (id) {
+      return { id: id, meta: view.sections[id] };
+    }).filter(function (item) {
+      return item.meta && item.meta.navLabel;
+    }).forEach(function (item) {
       const li = el("li");
-      const a = el("a", "nav-link", item.label);
-      a.href = item.href;
+      const a = el("a", "nav-link", item.meta.navLabel);
+      a.href = "#" + item.id;
       li.appendChild(a);
       links.appendChild(li);
     });
     inner.appendChild(links);
 
+    const actions = el("div", "nav-actions");
+    const settings = el("button", "nav-settings");
+    settings.type = "button";
+    settings.id = "settings-button";
+    settings.setAttribute("aria-label", "Appearance settings");
+    settings.setAttribute("title", "Appearance settings");
+    settings.innerHTML = ICONS.settings;
+    actions.appendChild(settings);
     const cta = el("a", "nav-cta");
     cta.href = "#contact";
     cta.innerHTML = ICONS.mail + "<span>Contact</span>";
-    inner.appendChild(cta);
-
+    actions.appendChild(cta);
+    inner.appendChild(actions);
     container.appendChild(inner);
     nav.appendChild(container);
     return nav;
   }
 
-  function sectionHeader(eyebrow, title, subtitle) {
+  function sectionHeader(eyebrow, title, subtitle, id) {
+    const configured = ACTIVE_VIEW && id ? ACTIVE_VIEW.sections[id] : null;
+    const content = configured || { eyebrow: eyebrow, title: title, subtitle: subtitle };
     const header = el("div", "section-header reveal");
-    if (eyebrow) header.appendChild(el("span", "section-eyebrow", eyebrow));
-    header.appendChild(el("h2", "section-title", title));
-    if (subtitle) header.appendChild(el("p", "section-subtitle", subtitle));
+    if (content.eyebrow) header.appendChild(el("span", "section-eyebrow", content.eyebrow));
+    header.appendChild(el("h2", "section-title", content.title));
+    if (content.subtitle) header.appendChild(el("p", "section-subtitle", content.subtitle));
     return header;
   }
 
@@ -283,7 +212,8 @@
       sectionHeader(
         "Career",
         "Professional Experience",
-        "A track record of applying quantitative methods and software engineering in finance, research, and technology."
+        "A track record of applying quantitative methods and software engineering in finance, research, and technology.",
+        "experience"
       )
     );
 
@@ -349,7 +279,6 @@
         card.appendChild(el("p", "timeline-location", job.location));
       }
 
-      // Details from work_desc.json
       const details = descMap[job.company] || [];
       if (details.length > 0) {
         const ul = el("ul", "timeline-details");
@@ -361,7 +290,6 @@
         card.appendChild(ul);
       }
 
-      // Skills tags
       if (job["gain-skills"]) {
         const skills = el("div", "timeline-skills");
         job["gain-skills"].split(",").forEach(function (skill) {
@@ -390,7 +318,8 @@
       sectionHeader(
         "Foundation",
         "Education",
-        "Rigorous mathematical training at leading European and Canadian institutions."
+        "Rigorous mathematical training at leading European and Canadian institutions.",
+        "education"
       )
     );
 
@@ -460,13 +389,15 @@
 
   function renderCertifications(continuingEdu) {
     const section = el("section", "section-sm");
+    section.id = "certifications";
     const container = el("div", "container");
 
     container.appendChild(
       sectionHeader(
         "Continuous Learning",
         "Certifications & Courses",
-        "Always sharpening the toolkit — verified credentials in machine learning, finance, and data science."
+        "Always sharpening the toolkit — verified credentials in machine learning, finance, and data science.",
+        "certifications"
       )
     );
 
@@ -526,6 +457,7 @@
 
   function renderHardSkills(hardSkills) {
     const section = el("section", "section-sm");
+    section.id = "competencies";
     section.style.background = "var(--color-surface-sunken)";
     const container = el("div", "container");
 
@@ -533,7 +465,8 @@
       sectionHeader(
         "Expertise",
         "Core Competencies",
-        "A honest self-assessment of where I deliver the most value."
+        "A honest self-assessment of where I deliver the most value.",
+        "competencies"
       )
     );
 
@@ -582,7 +515,8 @@
       sectionHeader(
         "What I Bring",
         "Skills & Expertise",
-        "Beyond tools and technologies — the thinking, values, and communication that shape how I work."
+        "Beyond tools and technologies — the thinking, values, and communication that shape how I work.",
+        "skills"
       )
     );
 
@@ -648,6 +582,7 @@
 
   function renderProgramming(progSkills) {
     const section = el("section", "section-sm");
+    section.id = "programming";
     section.style.background = "var(--color-surface-sunken)";
     const container = el("div", "container");
 
@@ -655,7 +590,8 @@
       sectionHeader(
         "Toolbox",
         "Programming Languages",
-        "Languages I reach for, with years of hands-on experience and the ecosystems I know best."
+        "Languages I reach for, with years of hands-on experience and the ecosystems I know best.",
+        "programming"
       )
     );
 
@@ -721,7 +657,8 @@
       sectionHeader(
         "Semantic view",
         "My career in embedding space",
-        "Companies, education, and skills mapped from their meaning—not from a hand-drawn org chart. Drag to explore the sphere and select a node to learn more."
+        "Companies, education, and skills mapped from their meaning—not from a hand-drawn org chart. Drag to explore the sphere and select a node to learn more.",
+        "embedding-map"
       )
     );
 
@@ -742,7 +679,8 @@
       sectionHeader(
         "Beyond the Resume",
         "How I Work",
-        "The values and traits that define my approach — because we are more than our titles."
+        "The values and traits that define my approach — because we are more than our titles.",
+        "about"
       )
     );
 
@@ -803,63 +741,57 @@
     return section;
   }
 
-  function renderContact() {
+  function renderContact(view) {
     const section = el("section", "contact");
     section.id = "contact";
     const container = el("div", "container");
     const inner = el("div", "contact-inner");
-
-    inner.appendChild(el("h2", "contact-title", "Let's build something meaningful"));
-    inner.appendChild(el("p", "contact-subtitle",
-      "I'm always happy to discuss new opportunities, interesting problems, or just have a good conversation about data, code, and everything in between."));
+    const content = view.sections.contact || {};
+    inner.appendChild(el("h2", "contact-title", content.title || "Let's build something meaningful"));
+    inner.appendChild(el("p", "contact-subtitle", content.subtitle || ""));
 
     const actions = el("div", "contact-actions");
-
     const emailBtn = el("a", "btn btn-primary");
-    emailBtn.href = "mailto:davidpham87@gmail.com";
-    emailBtn.innerHTML = ICONS.mail + "<span>davidpham87@gmail.com</span>";
+    emailBtn.href = "mailto:" + view.person.email;
+    emailBtn.innerHTML = ICONS.mail + "<span>" + escapeHtml(view.person.email) + "</span>";
     actions.appendChild(emailBtn);
 
-    const linkedinBtn = el("a", "btn btn-secondary");
-    linkedinBtn.href = "https://ch.linkedin.com/in/davidpham87/";
-    linkedinBtn.target = "_blank";
-    linkedinBtn.rel = "noopener noreferrer";
-    linkedinBtn.innerHTML = ICONS.linkedin + "<span>Connect on LinkedIn</span>";
-    actions.appendChild(linkedinBtn);
-
+    const linkedin = view.person.links.find(function (link) { return link.icon === "linkedin"; });
+    if (linkedin) {
+      const linkedinBtn = el("a", "btn btn-secondary");
+      linkedinBtn.href = linkedin.url;
+      linkedinBtn.target = "_blank";
+      linkedinBtn.rel = "noopener noreferrer";
+      linkedinBtn.innerHTML = ICONS.linkedin + "<span>Connect on LinkedIn</span>";
+      actions.appendChild(linkedinBtn);
+    }
     inner.appendChild(actions);
 
     const social = el("div", "contact-social");
-    const socialLinks = [
-      { icon: "github", href: "https://github.com/davidpham87", label: "GitHub" },
-      { icon: "twitter", href: "https://twitter.com/LittleFunnyGeek", label: "Twitter" },
-      { icon: "linkedin", href: "https://ch.linkedin.com/in/davidpham87/", label: "LinkedIn" },
-      { icon: "globe", href: "http://littlegeekland.blogspot.com", label: "Blog" },
-    ];
-    socialLinks.forEach(function (s) {
+    view.person.links.filter(function (link) { return link.icon !== "mail"; }).forEach(function (link) {
       const a = el("a", "social-link");
-      a.href = s.href;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.setAttribute("aria-label", s.label);
-      a.setAttribute("title", s.label);
-      a.innerHTML = ICONS[s.icon];
+      a.href = link.url;
+      if (link.url.startsWith("http")) {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      a.setAttribute("aria-label", link.label);
+      a.setAttribute("title", link.label);
+      a.innerHTML = ICONS[link.icon] || ICONS.globe;
       social.appendChild(a);
     });
     inner.appendChild(social);
-
     container.appendChild(inner);
     section.appendChild(container);
     return section;
   }
 
-  function renderFooter() {
+  function renderFooter(view) {
     const footer = el("footer", "footer");
     const container = el("div", "container");
     const inner = el("div", "footer-inner");
-
     inner.appendChild(el("p", "footer-text",
-      "© " + new Date().getFullYear() + " David Pham. Designed & built with care."));
+      "© " + new Date().getFullYear() + " " + view.person.name + ". Designed & built with care."));
 
     const links = el("ul", "footer-links");
     const items = [
@@ -878,7 +810,6 @@
       links.appendChild(li);
     });
     inner.appendChild(links);
-
     container.appendChild(inner);
     footer.appendChild(container);
     return footer;
@@ -952,79 +883,80 @@
 
   /* ---------- Boot ---------- */
 
-  function boot() {
+  async function boot() {
     const app = document.getElementById("app");
     if (!app) return;
 
     app.innerHTML = "";
-    app.appendChild(renderNav());
-
     const main = el("main");
-    main.appendChild(renderHero());
-
-    // Loading placeholder while data loads
+    main.id = "main-content";
     const loading = el("div", "loading");
     loading.innerHTML = '<div class="loading-spinner"></div><p>Loading…</p>';
     main.appendChild(loading);
     app.appendChild(main);
 
-    Promise.all([
-      fetchText("data/work_xp.csv").then(parseCsv),
-      fetchJson("data/work_desc.json"),
-      fetchJson("data/formal_education.json"),
-      fetchJson("data/continuing_education.json"),
-      fetchJson("data/skills.json"),
-      fetchJson("data/programming_skills.json"),
-      fetchText("data/hard_skills.csv").then(parseCsv),
-      fetchJson("data/companies.json"),
-      fetchJson("data/embedding-map.json").catch(function () { return null; }),
-    ])
-      .then(function (results) {
-        const workXp = results[0];
-        const workDesc = results[1];
-        const formalEdu = results[2];
-        const continuingEdu = results[3];
-        const skillsData = results[4];
-        const progSkills = results[5];
-        const hardSkills = results[6];
-        const companies = results[7];
-        const embeddingMap = results[8];
+    try {
+      const results = await Promise.all([
+        fetchJson("data/cv.generated.json"),
+        fetchJson("data/embedding-map.json").catch(function () { return null; }),
+      ]);
+      const view = results[0];
+      const embeddingMap = results[1];
+      ACTIVE_VIEW = view;
+      document.title = view.person.name + " — " + view.person.jobTitle;
 
-        loading.remove();
+      app.innerHTML = "";
+      app.appendChild(renderNav(view));
+      main.innerHTML = "";
+      main.appendChild(renderHero(view));
 
-        main.appendChild(renderExperience(workXp, workDesc, companies));
-        main.appendChild(renderEducation(formalEdu));
-        main.appendChild(renderCertifications(continuingEdu));
-        main.appendChild(renderHardSkills(hardSkills));
-        main.appendChild(renderSkills(skillsData));
-        main.appendChild(renderProgramming(progSkills));
-        main.appendChild(renderEmbeddingMap());
-        main.appendChild(renderAbout(skillsData));
-        main.appendChild(renderContact());
-
-        app.appendChild(renderFooter());
-
-        const mapRoot = document.getElementById("embedding-map-root");
-        if (embeddingMap && mapRoot && typeof window !== "undefined") {
-          import("/js/embedding-map.js")
-            .then(function (module) { return module.mountEmbeddingMap(mapRoot, embeddingMap); })
-            .catch(function (error) {
-              console.error(error);
-              mapRoot.innerHTML = '<p class="embedding-error">The 3D map could not be loaded. Please refresh the page to try again.</p>';
-            });
-        } else if (!embeddingMap && mapRoot) {
-          mapRoot.innerHTML = '<p class="embedding-error">The embedding map is temporarily unavailable.</p>';
-        }
-
-        setupReveal();
-        animateSkillBars();
-        setupNavHighlight();
-      })
-      .catch(function (err) {
-        console.error(err);
-        loading.innerHTML =
-          '<p style="color:var(--color-text-secondary);">Failed to load content. Please refresh the page.</p>';
+      const renderers = {
+        experience: function () { return renderExperience(view.workXp, view.workDesc, view.companies); },
+        education: function () { return renderEducation(view.formalEdu); },
+        certifications: function () { return renderCertifications(view.continuingEdu); },
+        competencies: function () { return renderHardSkills(view.hardSkills); },
+        skills: function () { return renderSkills(view.skillsData); },
+        programming: function () { return renderProgramming(view.progSkills); },
+        "embedding-map": function () { return renderEmbeddingMap(view); },
+        about: function () { return renderAbout(view.skillsData); },
+        contact: function () { return renderContact(view); },
+      };
+      view.sectionOrder.forEach(function (sectionId) {
+        if (renderers[sectionId]) main.appendChild(renderers[sectionId](view));
       });
+      app.appendChild(main);
+      app.appendChild(renderFooter(view));
+
+      const settingsRoot = document.getElementById("settings-root");
+      if (settingsRoot) {
+        import("./settings.js")
+          .then(function (module) { module.mountSettings(settingsRoot, view.style); })
+          .catch(function (error) { console.error("Settings could not be loaded", error); });
+      }
+
+      const mapRoot = document.getElementById("embedding-map-root");
+      if (mapRoot && embeddingMap) {
+        import("./embedding-map.js")
+          .then(function (module) {
+            return module.mountEmbeddingMap(mapRoot, embeddingMap, {
+              autoload: Boolean(view.embedding && view.embedding.autoload),
+            });
+          })
+          .catch(function (error) {
+            console.error(error);
+            mapRoot.innerHTML = '<p class="embedding-error">The 3D map could not be loaded. Please refresh the page to try again.</p>';
+          });
+      } else if (mapRoot) {
+        mapRoot.innerHTML = '<p class="embedding-error">The embedding map is temporarily unavailable.</p>';
+      }
+
+      setupReveal();
+      animateSkillBars();
+      setupNavHighlight();
+    } catch (error) {
+      console.error(error);
+      loading.innerHTML = '<p class="loading-error">Failed to load content. Please refresh the page.</p>';
+    }
   }
 
   if (document.readyState === "loading") {

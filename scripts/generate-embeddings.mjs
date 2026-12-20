@@ -1,17 +1,18 @@
 import { readFile, writeFile, rename } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { compileCv, buildEmbeddingEntities } from "./cv-schema.mjs";
 import {
   MODEL_ID,
   SOURCE_MODEL_ID,
   EMBEDDING_DIMENSION,
+  EMBEDDING_DTYPE,
   CLUSTERING_PREFIX,
-  parseCsv,
-  buildEntities,
   embeddingHash,
-  normalizeVector,
   truncateAndNormalize,
-  projectToSphere,
+  quantizeVector,
+  dequantizeVector,
+  projectWithUmap,
   buildLinks,
   toMapNode,
 } from "./embedding-lib.mjs";
@@ -22,8 +23,9 @@ const mapPath = join(root, "data/embedding-map.json");
 const force = process.argv.includes("--force");
 const batchSize = 4;
 
-async function readJson(path) {
-  return JSON.parse(await readFile(join(root, path), "utf8"));
+function argument(name, fallback) {
+  const index = process.argv.indexOf(`--${name}`);
+  return index >= 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
 }
 
 async function writeJsonAtomic(path, value) {
@@ -32,20 +34,40 @@ async function writeJsonAtomic(path, value) {
   await rename(temporary, path);
 }
 
+function freshCache() {
+  return {
+    version: 2,
+    model: MODEL_ID,
+    sourceModel: SOURCE_MODEL_ID,
+    dimension: EMBEDDING_DIMENSION,
+    dtype: EMBEDDING_DTYPE,
+    modelDtype: "q4",
+    quantization: "symmetric-per-vector",
+    prompt: CLUSTERING_PREFIX.trim(),
+    entries: {},
+  };
+}
+
 async function readCache() {
   try {
-    return JSON.parse(await readFile(cachePath, "utf8"));
+    const cache = JSON.parse(await readFile(cachePath, "utf8"));
+    if (
+      cache.version === 2 &&
+      cache.model === MODEL_ID &&
+      cache.sourceModel === SOURCE_MODEL_ID &&
+      cache.dimension === EMBEDDING_DIMENSION &&
+      cache.dtype === EMBEDDING_DTYPE &&
+      cache.modelDtype === "q4" &&
+      cache.quantization === "symmetric-per-vector" &&
+      cache.prompt === CLUSTERING_PREFIX.trim()
+    ) {
+      return cache;
+    }
+    console.log("Embedding cache format changed; recomputing vectors");
+    return freshCache();
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    return {
-      version: 1,
-      model: MODEL_ID,
-      sourceModel: SOURCE_MODEL_ID,
-      dimension: EMBEDDING_DIMENSION,
-      dtype: "q4",
-      prompt: CLUSTERING_PREFIX.trim(),
-      entries: {},
-    };
+    return freshCache();
   }
 }
 
@@ -78,33 +100,37 @@ async function embedBatch(tokenizer, model, texts) {
   return vectors;
 }
 
-const [workXpText, workDesc, formalEdu, skillsData, progSkills, hardSkillsText, companies] = await Promise.all([
-  readFile(join(root, "data/work_xp.csv"), "utf8"),
-  readJson("data/work_desc.json"),
-  readJson("data/formal_education.json"),
-  readJson("data/skills.json"),
-  readJson("data/programming_skills.json"),
-  readFile(join(root, "data/hard_skills.csv"), "utf8"),
-  readJson("data/companies.json"),
-]);
-
-const entities = buildEntities({
-  workXp: parseCsv(workXpText),
-  workDesc,
-  formalEdu,
-  skillsData,
-  progSkills,
-  hardSkills: parseCsv(hardSkillsText),
-  companies,
-});
-const cache = await readCache();
-if (cache.model !== MODEL_ID || cache.dimension !== EMBEDDING_DIMENSION) {
-  throw new Error("Embedding cache metadata does not match the generator configuration");
+function validCacheEntry(entry) {
+  return entry &&
+    Array.isArray(entry.vector) &&
+    entry.vector.length === EMBEDDING_DIMENSION &&
+    entry.vector.every((value) => Number.isInteger(value) && value >= -127 && value <= 127) &&
+    Number.isFinite(entry.scale) &&
+    entry.scale > 0 &&
+    typeof entry.text === "string" &&
+    entry.text.length > 0;
 }
 
+const configPath = resolve(root, argument("config", "data/cv.config.json"));
+const config = JSON.parse(await readFile(configPath, "utf8"));
+const view = compileCv(config);
+const embeddingConfig = config["cv/embedding"];
+if (embeddingConfig.model !== SOURCE_MODEL_ID || embeddingConfig.onnxModel !== MODEL_ID) {
+  throw new Error("Configured embedding model does not match the generator");
+}
+const entities = buildEmbeddingEntities(view);
+const cache = await readCache();
 const keys = new Map(entities.map((item) => [item.id, embeddingHash(item.text)]));
-const missing = entities.filter((item) => force || !cache.entries[keys.get(item.id)]);
+const missing = entities.filter((item) => {
+  const entry = cache.entries[keys.get(item.id)];
+  return force || !validCacheEntry(entry);
+});
 console.log(`${entities.length} entities: ${entities.length - missing.length} cached, ${missing.length} to embed`);
+
+const activeHashes = new Set(keys.values());
+for (const hash of Object.keys(cache.entries)) {
+  if (!activeHashes.has(hash)) delete cache.entries[hash];
+}
 
 if (missing.length > 0) {
   const { tokenizer, model } = await loadTextModel();
@@ -112,10 +138,11 @@ if (missing.length > 0) {
     const batch = missing.slice(start, start + batchSize);
     const vectors = await embedBatch(tokenizer, model, batch.map((item) => item.text));
     batch.forEach((item, index) => {
-      const key = keys.get(item.id);
-      cache.entries[key] = {
+      const quantized = quantizeVector(vectors[index]);
+      cache.entries[keys.get(item.id)] = {
         text: item.text,
-        vector: vectors[index].map((value) => Number(value.toFixed(7))),
+        scale: quantized.scale,
+        vector: quantized.vector,
       };
     });
     await writeJsonAtomic(cachePath, cache);
@@ -123,18 +150,21 @@ if (missing.length > 0) {
   }
 }
 
-const vectors = entities.map((item) => normalizeVector(cache.entries[keys.get(item.id)].vector));
-const { positions, explainedVariance } = projectToSphere(vectors);
+const vectors = entities.map((item) => dequantizeVector(cache.entries[keys.get(item.id)]));
+const { positions, parameters } = projectWithUmap(vectors, embeddingConfig.umap);
 const map = {
-  version: 1,
+  version: 2,
   model: "EmbeddingGemma 2",
-  modelId: SOURCE_MODEL_ID,
-  onnxModelId: MODEL_ID,
+  modelId: embeddingConfig.model,
+  onnxModelId: embeddingConfig.onnxModel,
   dimension: EMBEDDING_DIMENSION,
-  dtype: cache.dtype,
+  dtype: EMBEDDING_DTYPE,
+  modelDtype: cache.modelDtype,
+  quantization: cache.quantization,
   prompt: cache.prompt,
-  projection: "Three-component PCA, L2-normalized onto a unit sphere",
-  explainedVariance: explainedVariance.map((value) => Number(value.toFixed(5))),
+  projection: "UMAP (3D, cosine), L2-normalized onto a unit sphere",
+  umap: parameters,
+  autoload: embeddingConfig.autoload,
   cache: "data/embedding-cache.json",
   nodes: entities.map((item, index) => ({
     ...toMapNode(item, positions[index]),
