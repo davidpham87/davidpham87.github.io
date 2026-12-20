@@ -1,6 +1,7 @@
 (ns cv.sections
   "Reagent components for the CV content sections."
   (:require [clojure.string :as str]
+            [reagent.core :as r]
             [cv.ui :as ui]
             [cv.util :as util]
             [cv.rich-text :as rt]))
@@ -10,39 +11,50 @@
         meta (get companies (keyword company-name))
         short-name (or (:shortName meta) company-name)
         logo (:logo meta)
-        details (:html-text (get desc-map (keyword company-name)))
-        skills (some-> (:gain-skills job) (str/split #","))]
+        details (:html-text (get desc-map company-name))
+        skills (some-> (:gain-skills job) (str/split #","))
+        website (:website job)
+        role (or (:job-dsc job) "")]
     [:div {:class (str "timeline-item reveal" (when (zero? idx) " current"))}
      [:div.timeline-marker]
-     [:div.timeline-card
-      [:div.timeline-header
-       [:div.timeline-identity
-        [:span {:class (str "company-logo" (when-not logo " is-fallback"))}
-         [:span.company-logo-fallback (util/company-initials short-name)]
-         (when logo
-           [:img.company-logo-image
-            {:src logo
-             :alt (str short-name " logo")
-             :width 48 :height 48 :loading "lazy"
-             :on-error (fn [e]
-                         (-> e .-target .-parentNode .-classList (.add "is-fallback"))) }])]
-        (if (and (:website job) (str/starts-with? (:website job) "http"))
-          [:h3.timeline-company
-           [:a {:href (:website job) :target "_blank" :rel "noopener noreferrer"} company-name]]
-          [:h3.timeline-company company-name])]
-       [:span.timeline-date (or (:job-date job) "")]]
-      [:p.timeline-role (or (:job-dsc job) "")]
-      (when (:location job) [:p.timeline-location (:location job)])
-      (when (seq details)
-        [:ul.timeline-details
-         (for [d details]
-           ^{:key d} (ui/rich :li d))])
-      (when (seq skills)
-        [:div.timeline-skills
-         (for [skill skills]
-           (let [s (str/trim skill)]
-             (when (seq s)
-               ^{:key s} [:span.tag s])))])]]))
+     [:div.flip-card
+      [:div.flip-card-inner
+       [:div.flip-card-face.flip-card-front.timeline-card
+        [:div.timeline-header
+         [:div.timeline-identity
+          [:span {:class (str "company-logo" (when-not logo " is-fallback"))}
+           [:span.company-logo-fallback (util/company-initials short-name)]
+           (when logo
+             [:img.company-logo-image
+              {:src logo
+               :alt (str short-name " logo")
+               :width 48 :height 48 :loading "lazy"
+               :on-error (fn [e]
+                           (-> e .-target .-parentNode .-classList (.add "is-fallback")))}])]
+          (if (and website (str/starts-with? website "http"))
+            [:h3.timeline-company
+             [:a {:href website :target "_blank" :rel "noopener noreferrer"} company-name]]
+            [:h3.timeline-company company-name])]
+         [:span.timeline-date (or (:job-date job) "")]]
+        [:p.timeline-role role]
+        (when (:location job) [:p.timeline-location (:location job)])
+        (when (seq skills)
+          [:div.timeline-skills
+           (for [skill skills]
+             (let [s (str/trim skill)]
+               (when (seq s)
+                 ^{:key s} [:span.tag s])))])
+        (when (seq details)
+          [:div.flip-hint (ui/icon "layers") [:span "Scroll to flip for details"]])]
+       [:div.flip-card-face.flip-card-back.timeline-card
+        [:div.flip-card-back-header
+         [:span.flip-card-back-eyebrow (ui/icon "briefcase") [:span "Experience details"]]
+         [:span.flip-card-back-company company-name]
+         [:span.flip-card-back-role role]]
+        (when (seq details)
+          [:ul.timeline-details
+           (for [d details]
+             ^{:key d} (ui/rich :li d))])]]]]))
 
 (defn experience-view [view]
   (let [desc-map (util/index-by :company (:workDesc view))
@@ -194,7 +206,7 @@
            (when-let [label (util/xp-label (:xp node))]
              [:span.prog-xp label])]
           (when (:projects node)
-            [:p.prog-detail {:dangerouslySetInnerHTML {:__html (str "<strong>Projects:</strong> " (rt/escape-html (:projects node)))}}])
+            [:p.prog-detail {:dangerouslySetInnerHTML (r/unsafe-html (str "<strong>Projects:</strong> " (rt/escape-html (:projects node))))}])
           (when (:level node)
             (ui/html :p.prog-detail
                      (str "<strong>Level:</strong> " (rt/escape-html (:level node))
