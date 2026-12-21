@@ -28,6 +28,16 @@
       (.replace combining-marks "")
       str/lower-case))
 
+(defn normalize-spherical-position [position]
+  (let [[x y z] (or position [0 0 0])
+        x (double (or x 0))
+        y (double (or y 0))
+        z (double (or z 0))
+        norm (js/Math.hypot x y z)]
+    (if (and (js/isFinite norm) (pos? norm))
+      [(/ x norm) (/ y norm) (/ z norm)]
+      [0 0 1])))
+
 (defn node-matches?
   "Matches a graph node (keywordized keys) against a type filter and search query."
   [node filter-type query]

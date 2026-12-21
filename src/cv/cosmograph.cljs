@@ -53,8 +53,8 @@
   "Maps a unit-sphere position to an HSL-derived RGBA color.
    Longitude (atan2 z x) drives hue, latitude (y) drives lightness."
   [node alpha]
-  (let [[x y z] (:position node)
-        longitude (js/Math.atan2 (or z 0) (or x 0))
+  (let [[x y z] (util/normalize-spherical-position (:position node))
+        longitude (js/Math.atan2 z x)
         hue (mod (+ (/ (* longitude 180) js/Math.PI) 360) 360)
         lat (max -1 (min 1 (or y 0)))
         lightness (+ 0.45 (* 0.15 lat))
@@ -220,10 +220,10 @@
                    point-colors (js/Float32Array. (* n 4))
                    point-sizes (js/Float32Array. n)]
                (doseq [[idx node] (map-indexed vector nodes)]
-                 (let [[x y z] (:position node)]
-                   (aset positions (* idx 3) (* sphere-radius (or x 0)))
-                   (aset positions (+ (* idx 3) 1) (* sphere-radius (or y 0)))
-                   (aset positions (+ (* idx 3) 2) (* sphere-radius (or z 0))))
+                 (let [[x y z] (util/normalize-spherical-position (:position node))]
+                   (aset positions (* idx 3) (* sphere-radius x))
+                   (aset positions (+ (* idx 3) 1) (* sphere-radius y))
+                   (aset positions (+ (* idx 3) 2) (* sphere-radius z)))
                  (fill-rgba! point-colors idx (node-color colors node 1))
                  (aset point-sizes idx (base-size node)))
                (.setPointPositions graph positions)
