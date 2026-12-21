@@ -75,5 +75,14 @@ simulationRepulsion
 simulationRepulsionTheta
 spaceDimensions
 spaceSize
+domElement
+intersectObjects
+needsUpdate
+nodeIndex
+object
+opacity
+remove
+setClearColor
+setFromCamera
 # --- stable host/test hook (cv.viz): window.__cvVizExternal provides viz out-of-band ---
 __cvVizExternal

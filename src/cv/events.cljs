@@ -87,6 +87,10 @@
                  (fn [db [_ mode]]
                    (update db :map assoc :color-mode mode)))
 
+(rf/reg-event-db ::map-set-renderer-type
+                 (fn [db [_ renderer-type]]
+                   (update db :map assoc :renderer-type renderer-type)))
+
 (rf/reg-event-db ::map-set-status
                  (fn [db [_ status]]
                    (update db :map assoc :status status)))

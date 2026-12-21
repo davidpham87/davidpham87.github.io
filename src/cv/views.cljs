@@ -33,8 +33,10 @@
           :title "Appearance settings"
           :aria-haspopup "dialog"
           :on-click #(rf/dispatch [::events/settings-open])}
-         (ui/icon "settings")]
-        [:a.nav-cta {:href "#contact"} (ui/icon "mail") [:span "Contact"]]]]]
+         (ui/icon "settings" "nav-settings-icon")]
+        [:a.nav-cta {:href "#contact"}
+         (ui/icon "mail" "nav-cta-icon")
+         [:span.nav-cta-label "Contact"]]]]]
      [:div.nav-progress [:div.nav-progress-bar]]]))
 
 (defn hero-view [view]
