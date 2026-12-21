@@ -105,6 +105,20 @@ test("compiled ClojureScript app renders every configured section from generated
   assert.equal(document.querySelectorAll("#settings-button").length, 1);
   assert.equal(document.querySelectorAll(".cosmograph-shell").length, 1);
   const generated = JSON.parse(await readFile(new URL("data/cv.generated.json", root), "utf8"));
+  const skillCategories = Object.entries(generated.skillsData);
+  assert.equal(document.querySelectorAll("#skills .skills-layout").length, 1);
+  assert.equal(document.querySelectorAll("#skills-carousel .skill-category").length, skillCategories.length);
+  for (const [key, category] of skillCategories) {
+    const firstTab = document.getElementById(`skill-tab-${key}-0`);
+    assert.ok(firstTab, `Missing first tab for ${key}`);
+    const card = firstTab.closest(".skill-category");
+    assert.equal(card.querySelectorAll('[role="tab"]').length, category.sections.length);
+    assert.equal(card.querySelectorAll('[role="tabpanel"]').length, category.sections.length);
+    assert.equal(card.querySelectorAll('[role="tab"][aria-selected="true"]').length, 1);
+    const visiblePanels = card.querySelectorAll('[role="tabpanel"]:not([hidden])');
+    assert.equal(visiblePanels.length, 1);
+    assert.ok(visiblePanels[0].textContent.trim().length > 0);
+  }
   assert.equal(document.querySelectorAll("#about .carousel").length, 2);
   assert.equal(document.querySelectorAll("#about .about-grid, #about .lang-grid").length, 0);
   assert.equal(document.querySelectorAll("#about-carousel .about-card").length, generated.skillsData.personality.sections.length);
@@ -142,6 +156,43 @@ test("theme switching updates the root dataset and persists", async () => {
   assert.equal(document.documentElement.dataset.theme, "cyberpunk");
   assert.equal(window.localStorage.getItem("cv-theme"), "cyberpunk");
   assert.equal(document.documentElement.style.colorScheme, "dark");
+  window.close();
+});
+
+test("skill tabs switch complete panels and support keyboard navigation", async () => {
+  const { window, errors } = await bootApp();
+  const { document } = window;
+  const firstTab = document.getElementById("skill-tab-data-analysis-0");
+  const secondTab = document.getElementById("skill-tab-data-analysis-1");
+  const thirdTab = document.getElementById("skill-tab-data-analysis-2");
+  const firstPanel = document.getElementById("skill-panel-data-analysis-0");
+  const secondPanel = document.getElementById("skill-panel-data-analysis-1");
+  const thirdPanel = document.getElementById("skill-panel-data-analysis-2");
+
+  assert.equal(firstTab.getAttribute("aria-selected"), "true");
+  assert.equal(firstPanel.hidden, false);
+  assert.equal(secondPanel.hidden, true);
+
+  secondTab.click();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(secondTab.getAttribute("aria-selected"), "true");
+  assert.equal(firstPanel.hidden, true);
+  assert.equal(secondPanel.hidden, false);
+  assert.ok(secondPanel.textContent.includes("second master"));
+
+  secondTab.dispatchEvent(new window.KeyboardEvent("keydown", {
+    key: "ArrowRight",
+    bubbles: true,
+    cancelable: true,
+  }));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(thirdTab.getAttribute("aria-selected"), "true");
+  assert.equal(secondPanel.hidden, true);
+  assert.equal(thirdPanel.hidden, false);
+  assert.equal(document.activeElement.id, thirdTab.id);
+  assert.ok(thirdPanel.textContent.includes("Google TPUs"));
+  assert.ok(thirdPanel.textContent.includes("cloud storage and computing"));
+  assert.deepEqual(errors, []);
   window.close();
 });
 
