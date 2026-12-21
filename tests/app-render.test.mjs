@@ -103,7 +103,12 @@ test("compiled ClojureScript app renders every configured section from generated
   assert.equal(document.querySelectorAll(".skill-bar-item").length, 10);
   assert.equal(document.querySelectorAll("#embedding-map").length, 1);
   assert.equal(document.querySelectorAll("#settings-button").length, 1);
+  assert.ok(document.querySelector("#settings-button .nav-settings-icon svg"));
+  assert.ok(document.querySelector(".nav-cta .nav-cta-icon svg"));
+  assert.equal(document.querySelectorAll(".nav-cta .nav-cta-label").length, 1);
   assert.equal(document.querySelectorAll(".cosmograph-shell").length, 1);
+  assert.ok(document.querySelector(".cosmograph-three-start"));
+  assert.match(document.querySelector(".cosmograph-meta-note").textContent, /Three\.js fallback/);
   const generated = JSON.parse(await readFile(new URL("data/cv.generated.json", root), "utf8"));
   const skillCategories = Object.entries(generated.skillsData);
   assert.equal(document.querySelectorAll("#skills .skills-layout").length, 1);
@@ -142,6 +147,13 @@ test("compiled ClojureScript app renders every configured section from generated
   assert.equal(document.title, "David Pham — Quantitative Analyst & Software Engineer");
   assert.deepEqual(errors, []);
   window.close();
+});
+
+test("mobile navigation hides the contact label without hiding icon wrappers", async () => {
+  const css = await readFile(new URL("css/modern.css", root), "utf8");
+  assert.doesNotMatch(css, /\.nav-cta span\s*\{/);
+  assert.match(css, /\.nav-cta \.nav-cta-label\s*\{[^}]*display:\s*none;/);
+  assert.match(css, /\.nav-settings-icon,\s*\.nav-cta-icon\s*\{[^}]*display:\s*inline-flex;/);
 });
 
 test("theme switching updates the root dataset and persists", async () => {

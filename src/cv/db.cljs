@@ -13,4 +13,5 @@
          :hovered-id nil
          :show-links true
          :color-mode :type
+         :renderer-type nil
          :status :idle}})
