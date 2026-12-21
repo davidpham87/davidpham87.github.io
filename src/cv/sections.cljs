@@ -4,7 +4,8 @@
             [reagent.core :as r]
             [cv.ui :as ui]
             [cv.util :as util]
-            [cv.rich-text :as rt]))
+            [cv.rich-text :as rt]
+            [cv.illustrations :as illustrations]))
 
 (defn- flip-card! [e]
   (.stopPropagation e)
@@ -298,25 +299,26 @@
                (let [trimmed (str/trim p)]
                  (when (seq trimmed) ^{:key trimmed} [:span.prog-package trimmed])))])])]]]))
 
-(defn- about-card-view [personality-icons s]
+(defn- about-card-view [s]
   [:article.about-card.reveal
-   [:div.about-icon (ui/icon (get personality-icons (:section s) "user"))]
-   [:h3.about-card-title (:section s)]
-   (ui/rich :p.about-card-desc (:description s))])
+   [:div.about-card-media
+    (illustrations/svg (:section s))]
+   [:div.about-card-body
+    [:h3.about-card-title (:section s)]
+    (ui/rich :p.about-card-desc (:description s))]])
 
-(defn- language-card-view [flag-map s]
-  [:div.lang-card.reveal
-   [:span.lang-flag (get flag-map (:section s) "🌐")]
-   [:div
+(defn- language-card-view [s]
+  [:article.lang-card.reveal
+   [:div.lang-card-media
+    (illustrations/svg (:section s))]
+   [:div.lang-card-body
     [:h3.lang-name (:section s)]
     (ui/rich :p.lang-level (:description s))]])
 
 (defn about-view [view]
   (let [skills-data (:skillsData view)
         personality (:personality skills-data)
-        languages (:languages skills-data)
-        flag-map {"French" "🇫🇷" "English" "🇬🇧" "German" "🇩🇪" "Vietnamese" "🇻🇳"}
-        personality-icons {"Authentic" "shield" "Helpful" "heart" "Sound" "check"}]
+        languages (:languages skills-data)]
     [:section#about.section
      [:div.container
       (ui/section-header view "about"
@@ -327,7 +329,7 @@
         [ui/carousel {:items (:sections personality)
                       :aria-label "Working style"
                       :id "about-carousel"
-                      :item-fn (fn [s _idx] (about-card-view personality-icons s))}])
+                      :item-fn (fn [s _idx] (about-card-view s))}])
       (when (seq (:sections languages))
         [:<>
          [:div.section-header.reveal {:style {:margin-top "var(--space-16)"}}
@@ -337,7 +339,7 @@
          [ui/carousel {:items (:sections languages)
                        :aria-label "Languages"
                        :id "languages-carousel"
-                       :item-fn (fn [s _idx] (language-card-view flag-map s))}]])]]))
+                       :item-fn (fn [s _idx] (language-card-view s))}]])]]))
 
 (defn contact-view [view]
   (let [person (:person view)
