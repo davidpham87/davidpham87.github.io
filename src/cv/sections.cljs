@@ -121,16 +121,18 @@
           ^{:key g} [:li.edu-grades-item g])]])]])
 
 (defn education-view [view]
-  [:section#education.section
-   {:style {:background "var(--color-surface-sunken)"}}
-   [:div.container
-    (ui/section-header view "education"
-                       {:eyebrow "Foundation"
-                        :title "Education"
-                        :subtitle "Rigorous mathematical training at leading European and Canadian institutions."})
-    [:div.edu-grid
-     (for [edu (:formalEdu view)]
-       ^{:key (:key edu)} (edu-card-view edu))]]])
+  (let [edu-items (:formalEdu view)]
+    [:section#education.section
+     {:style {:background "var(--color-surface-sunken)"}}
+     [:div.container
+      (ui/section-header view "education"
+                         {:eyebrow "Foundation"
+                          :title "Education"
+                          :subtitle "Rigorous mathematical training at leading European and Canadian institutions."})
+      [ui/carousel {:items edu-items
+                    :aria-label "Education history"
+                    :id "education-carousel"
+                    :item-fn (fn [edu _idx] (edu-card-view edu))}]]]))
 
 (defn certifications-view [view]
   [:section#certifications.section-sm
@@ -186,32 +188,37 @@
    "languages" "globe"
    "personality" "heart"})
 
+(defn- skill-category-card [category-entry]
+  (let [[key category] category-entry
+        k (name key)]
+    [:article.skill-category.reveal
+     [:div.skill-category-header
+      [:div {:style {:display "flex" :align-items "center" :gap "var(--space-3)" :margin-bottom "var(--space-2)"}}
+       [:span.about-icon {:style {:width "2.5rem" :height "2.5rem" :margin-bottom "0" :border-radius "var(--radius-lg)"}}
+        (ui/icon (get category-icons k "sparkles"))]
+       [:h3.skill-category-title (:title category)]]
+      (when (:subheader category)
+        [:p.skill-category-subtitle (:subheader category)])]
+     [:div.skill-items
+      (for [s (:sections category)]
+        ^{:key (:section s)}
+        [:div.skill-item
+         [:h4.skill-item-name (:section s)]
+         (ui/rich :p.skill-item-desc (:description s))])]]))
+
 (defn skills-view [view]
-  (let [skills-data (:skillsData view)]
+  (let [skills-data (:skillsData view)
+        categories (vec skills-data)]
     [:section#skills.section
      [:div.container
       (ui/section-header view "skills"
                          {:eyebrow "What I Bring"
                           :title "Skills & Expertise"
                           :subtitle "Beyond tools and technologies — the thinking, values, and communication that shape how I work."})
-      [:div.skills-grid
-       (for [[key category] skills-data]
-         (let [k (name key)]
-           ^{:key k}
-           [:article.skill-category.reveal
-            [:div.skill-category-header
-             [:div {:style {:display "flex" :align-items "center" :gap "var(--space-3)" :margin-bottom "var(--space-2)"}}
-              [:span.about-icon {:style {:width "2.5rem" :height "2.5rem" :margin-bottom "0" :border-radius "var(--radius-lg)"}}
-               (ui/icon (get category-icons k "sparkles"))]
-              [:h3.skill-category-title (:title category)]]
-             (when (:subheader category)
-               [:p.skill-category-subtitle (:subheader category)])]
-            [:div.skill-items
-             (for [s (:sections category)]
-               ^{:key (:section s)}
-               [:div.skill-item
-                [:h4.skill-item-name (:section s)]
-                (ui/rich :p.skill-item-desc (:description s))])]]))]]]))
+      [ui/carousel {:items categories
+                    :aria-label "Skill categories"
+                    :id "skills-carousel"
+                    :item-fn (fn [entry _idx] (skill-category-card entry))}]]]))
 
 (defn programming-view [view]
   (let [nodes (util/sort-by-xp-desc (get-in view [:progSkills :nodes]))]
