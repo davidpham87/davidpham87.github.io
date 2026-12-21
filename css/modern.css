@@ -3629,20 +3629,21 @@ header[id] {
 .carousel {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
 }
 
 .carousel-track {
   display: flex;
-  gap: var(--space-6);
+  gap: 0;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  flex: 1;
-  padding: var(--space-2) var(--space-1);
+  overscroll-behavior-x: contain;
+  width: 100%;
+  padding: var(--space-2) 0;
 }
 
 .carousel-track::-webkit-scrollbar {
@@ -3650,15 +3651,27 @@ header[id] {
 }
 
 .carousel-card {
-  flex: 0 0 auto;
-  width: min(24rem, 85vw);
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
 }
 
 .carousel-card > * {
   flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
 }
 
 .carousel-nav {
@@ -3674,7 +3687,6 @@ header[id] {
   color: var(--color-text-secondary);
   cursor: pointer;
   transition: all var(--transition-fast);
-  z-index: 2;
 }
 
 .carousel-nav:hover:not(:disabled) {
@@ -3705,11 +3717,12 @@ header[id] {
 
 .carousel-dots {
   display: flex;
+  flex: 1;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-4);
-  width: 100%;
+  min-width: 0;
 }
 
 .carousel-dot {
@@ -3732,31 +3745,9 @@ header[id] {
   transform: scale(1.3);
 }
 
-/* Carousel needs to wrap dots below the track+nav row */
-.carousel {
-  flex-wrap: wrap;
-}
-
-.carousel-track {
-  order: 1;
-}
-
-.carousel-prev {
-  order: 0;
-}
-
-.carousel-next {
-  order: 2;
-}
-
-.carousel-dots {
-  order: 3;
-  flex-basis: 100%;
-}
-
 @media (max-width: 640px) {
-  .carousel-card {
-    width: min(20rem, 80vw);
+  .carousel-controls {
+    gap: var(--space-2);
   }
 
   .carousel-nav {

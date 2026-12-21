@@ -105,6 +105,14 @@ test("compiled ClojureScript app renders every configured section from generated
   assert.equal(document.querySelectorAll("#settings-button").length, 1);
   assert.equal(document.querySelectorAll(".cosmograph-shell").length, 1);
   const generated = JSON.parse(await readFile(new URL("data/cv.generated.json", root), "utf8"));
+  assert.equal(document.querySelectorAll("#about .carousel").length, 2);
+  assert.equal(document.querySelectorAll("#about .about-grid, #about .lang-grid").length, 0);
+  assert.equal(document.querySelectorAll("#about-carousel .about-card").length, generated.skillsData.personality.sections.length);
+  assert.equal(document.querySelectorAll("#languages-carousel .lang-card").length, generated.skillsData.languages.sections.length);
+  assert.equal(document.querySelectorAll(".carousel-track .carousel-nav").length, 0);
+  for (const track of document.querySelectorAll(".carousel-track")) {
+    assert.ok(track.nextElementSibling.classList.contains("carousel-controls"));
+  }
   const expectedDetails = generated.workDesc.reduce((n, w) => n + ((w["html-text"] || []).length), 0);
   assert.ok(expectedDetails > 0, "generated data contains work descriptions");
   assert.equal(document.querySelectorAll(".timeline-details li").length, expectedDetails);
@@ -134,5 +142,35 @@ test("theme switching updates the root dataset and persists", async () => {
   assert.equal(document.documentElement.dataset.theme, "cyberpunk");
   assert.equal(window.localStorage.getItem("cv-theme"), "cyberpunk");
   assert.equal(document.documentElement.style.colorScheme, "dark");
+  window.close();
+});
+
+test("vertical wheel input scrolls carousels horizontally and releases at both ends", async () => {
+  const { window } = await bootApp();
+  const track = window.document.getElementById("about-carousel");
+  Object.defineProperty(track, "clientWidth", { configurable: true, value: 600 });
+  Object.defineProperty(track, "scrollWidth", { configurable: true, value: 1800 });
+
+  const wheel = (init) => {
+    const event = new window.WheelEvent("wheel", { bubbles: true, cancelable: true, ...init });
+    track.dispatchEvent(event);
+    return event;
+  };
+
+  track.scrollLeft = 0;
+  assert.equal(wheel({ deltaY: 120 }).defaultPrevented, true);
+  assert.equal(track.scrollLeft, 120);
+
+  track.scrollLeft = 1200;
+  assert.equal(wheel({ deltaY: 120 }).defaultPrevented, false);
+  assert.equal(track.scrollLeft, 1200);
+  assert.equal(wheel({ deltaY: -120 }).defaultPrevented, true);
+  assert.equal(track.scrollLeft, 1080);
+
+  track.scrollLeft = 0;
+  assert.equal(wheel({ deltaY: -120 }).defaultPrevented, false);
+  assert.equal(track.scrollLeft, 0);
+  assert.equal(wheel({ deltaX: 120, deltaY: 0 }).defaultPrevented, false);
+  assert.equal(track.scrollLeft, 0);
   window.close();
 });
