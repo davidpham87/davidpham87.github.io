@@ -188,23 +188,69 @@
    "languages" "globe"
    "personality" "heart"})
 
+(defn- skill-tab-id [k idx]
+  (str "skill-tab-" k "-" idx))
+
+(defn- skill-panel-id [k idx]
+  (str "skill-panel-" k "-" idx))
+
 (defn- skill-category-card [category-entry]
   (let [[key category] category-entry
-        k (name key)]
-    [:article.skill-category.reveal
-     [:div.skill-category-header
-      [:div {:style {:display "flex" :align-items "center" :gap "var(--space-3)" :margin-bottom "var(--space-2)"}}
-       [:span.about-icon {:style {:width "2.5rem" :height "2.5rem" :margin-bottom "0" :border-radius "var(--radius-lg)"}}
-        (ui/icon (get category-icons k "sparkles"))]
-       [:h3.skill-category-title (:title category)]]
-      (when (:subheader category)
-        [:p.skill-category-subtitle (:subheader category)])]
-     [:div.skill-items
-      (for [s (:sections category)]
-        ^{:key (:section s)}
-        [:div.skill-item
-         [:h4.skill-item-name (:section s)]
-         (ui/rich :p.skill-item-desc (:description s))])]]))
+        k (name key)
+        sections (vec (:sections category))
+        active-tab (r/atom 0)
+        select-tab! (fn [idx]
+                      (reset! active-tab idx)
+                      (when-let [tab (js/document.getElementById (skill-tab-id k idx))]
+                        (.focus tab)))
+        on-tab-key-down (fn [event]
+                          (let [last-idx (dec (count sections))
+                                current @active-tab
+                                next-idx (case (.-key event)
+                                           "ArrowRight" (if (= current last-idx) 0 (inc current))
+                                           "ArrowLeft" (if (zero? current) last-idx (dec current))
+                                           "Home" 0
+                                           "End" last-idx
+                                           nil)]
+                            (when (some? next-idx)
+                              (.preventDefault event)
+                              (select-tab! next-idx))))]
+    (fn []
+      (let [selected (max 0 (min @active-tab (dec (count sections))))]
+        [:article.skill-category.reveal
+         [:div.skill-category-header
+          [:div {:style {:display "flex" :align-items "center" :gap "var(--space-3)" :margin-bottom "var(--space-2)"}}
+           [:span.about-icon {:style {:width "2.5rem" :height "2.5rem" :margin-bottom "0" :border-radius "var(--radius-lg)"}}
+            (ui/icon (get category-icons k "sparkles"))]
+           [:h3.skill-category-title (:title category)]]
+          (when (:subheader category)
+            [:p.skill-category-subtitle (:subheader category)])]
+         (when (seq sections)
+           [:div.skill-tabs
+            {:role "tablist"
+             :aria-label (str (:title category) " topics")
+             :on-key-down on-tab-key-down}
+            (for [[idx s] (map-indexed vector sections)]
+              ^{:key (:section s)}
+              [:button.skill-tab
+               {:type "button"
+                :id (skill-tab-id k idx)
+                :role "tab"
+                :aria-selected (str (= idx selected))
+                :aria-controls (skill-panel-id k idx)
+                :tabIndex (if (= idx selected) 0 -1)
+                :class (when (= idx selected) "is-active")
+                :on-click #(reset! active-tab idx)}
+               (:section s)])])
+         (for [[idx s] (map-indexed vector sections)]
+           ^{:key (:section s)}
+           [:div.skill-tab-panel
+            {:id (skill-panel-id k idx)
+             :role "tabpanel"
+             :aria-labelledby (skill-tab-id k idx)
+             :hidden (not= idx selected)
+             :tabIndex 0}
+            (ui/rich :p.skill-item-desc (:description s))])]))))
 
 (defn skills-view [view]
   (let [skills-data (:skillsData view)
@@ -215,10 +261,11 @@
                          {:eyebrow "What I Bring"
                           :title "Skills & Expertise"
                           :subtitle "Beyond tools and technologies — the thinking, values, and communication that shape how I work."})
-      [ui/carousel {:items categories
-                    :aria-label "Skill categories"
-                    :id "skills-carousel"
-                    :item-fn (fn [entry _idx] (skill-category-card entry))}]]]))
+      [:div.skills-layout
+       [ui/carousel {:items categories
+                     :aria-label "Skill categories"
+                     :id "skills-carousel"
+                     :item-fn (fn [entry _idx] [skill-category-card entry])}]]]]))
 
 (defn programming-view [view]
   (let [nodes (util/sort-by-xp-desc (get-in view [:progSkills :nodes]))]
