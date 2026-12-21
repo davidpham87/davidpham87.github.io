@@ -251,6 +251,19 @@
                (let [trimmed (str/trim p)]
                  (when (seq trimmed) ^{:key trimmed} [:span.prog-package trimmed])))])])]]]))
 
+(defn- about-card-view [personality-icons s]
+  [:article.about-card.reveal
+   [:div.about-icon (ui/icon (get personality-icons (:section s) "user"))]
+   [:h3.about-card-title (:section s)]
+   (ui/rich :p.about-card-desc (:description s))])
+
+(defn- language-card-view [flag-map s]
+  [:div.lang-card.reveal
+   [:span.lang-flag (get flag-map (:section s) "🌐")]
+   [:div
+    [:h3.lang-name (:section s)]
+    (ui/rich :p.lang-level (:description s))]])
+
 (defn about-view [view]
   (let [skills-data (:skillsData view)
         personality (:personality skills-data)
@@ -264,27 +277,20 @@
                           :title "How I Work"
                           :subtitle "The values and traits that define my approach — because we are more than our titles."})
       (when (seq (:sections personality))
-        [:div.about-grid
-         (for [s (:sections personality)]
-           ^{:key (:section s)}
-           [:article.about-card.reveal
-            [:div.about-icon (ui/icon (get personality-icons (:section s) "user"))]
-            [:h3.about-card-title (:section s)]
-            (ui/rich :p.about-card-desc (:description s))])])
+        [ui/carousel {:items (:sections personality)
+                      :aria-label "Working style"
+                      :id "about-carousel"
+                      :item-fn (fn [s _idx] (about-card-view personality-icons s))}])
       (when (seq (:sections languages))
         [:<>
          [:div.section-header.reveal {:style {:margin-top "var(--space-16)"}}
           [:span.section-eyebrow "Communication"]
           [:h2.section-title "Languages"]
           [:p.section-subtitle (or (:subheader languages) "")]]
-         [:div.lang-grid
-          (for [s (:sections languages)]
-            ^{:key (:section s)}
-            [:div.lang-card.reveal
-             [:span.lang-flag (get flag-map (:section s) "🌐")]
-             [:div
-              [:h3.lang-name (:section s)]
-              (ui/rich :p.lang-level (:description s))]])]])]]))
+         [ui/carousel {:items (:sections languages)
+                       :aria-label "Languages"
+                       :id "languages-carousel"
+                       :item-fn (fn [s _idx] (language-card-view flag-map s))}]])]]))
 
 (defn contact-view [view]
   (let [person (:person view)
