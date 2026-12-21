@@ -21,6 +21,18 @@
   (is (= "eth zurich" (util/normalize-search "ETH Zürich")))
   (is (= "abc" (util/normalize-search "ABC"))))
 
+(deftest normalize-spherical-position-test
+  (testing "normalizes positions while preserving direction"
+    (let [[x y z] (util/normalize-spherical-position [3 4 0])]
+      (is (< (js/Math.abs (- x 0.6)) 1e-12))
+      (is (< (js/Math.abs (- y 0.8)) 1e-12))
+      (is (zero? z))
+      (is (< (js/Math.abs (- (js/Math.hypot x y z) 1)) 1e-12))))
+  (testing "uses a deterministic fallback for zero or invalid positions"
+    (is (= [0 0 1] (util/normalize-spherical-position [0 0 0])))
+    (is (= [0 0 1] (util/normalize-spherical-position nil)))
+    (is (= [0 0 1] (util/normalize-spherical-position [js/Infinity 0 0])))))
+
 (deftest node-matches-test
   (let [node {:type "company" :label "ETH Zurich" :group "Education" :description "MSc"}]
     (testing "type filter"
