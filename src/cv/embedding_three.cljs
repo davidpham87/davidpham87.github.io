@@ -197,7 +197,7 @@
   (let [s @state]
     (when (:running? s)
       (swap! state assoc :animation-id (js/requestAnimationFrame #(animate! state)))
-      (when-not (.-hidden js/document)
+      (when (and (not (.-hidden js/document)) (not= false (:in-view? s)))
         (when (and (:auto-rotate? s) (not (:dragging? s)))
           (swap! state update :theta + 0.001))
         (update-camera! state)
@@ -298,6 +298,8 @@
     (swap! state assoc :running? false)
     (when-let [animation-id (:animation-id s)]
       (js/cancelAnimationFrame animation-id))
+    (when-let [vis-observer (:visibility-observer s)]
+      (.disconnect vis-observer))
     (when-let [observer (:resize-observer s)]
       (.disconnect observer))
     (when-let [listener (:resize-listener s)]
@@ -352,6 +354,7 @@
                      :phi (/ js/Math.PI 2)
                      :radius camera-distance
                      :auto-rotate? (not (reduced-motion?))
+                     :in-view? true
                      :dragging? false
                      :container container
                      :dom dom
@@ -376,6 +379,12 @@
     (let [resize-listener #(resize! state)
           resize-observer (when (exists? js/ResizeObserver)
                             (js/ResizeObserver. resize-listener))
+          visibility-observer (when (exists? js/IntersectionObserver)
+                                (js/IntersectionObserver.
+                                 (fn [entries _]
+                                   (swap! state assoc :in-view?
+                                          (boolean (some #(.-isIntersecting %) (array-seq entries)))))
+                                 #js {:rootMargin "120px 0px"}))
           listeners {:pointermove #(pointer-move! state %)
                      :pointerleave #(pointer-leave! state %)
                      :pointerdown #(pointer-down! state %)
@@ -385,16 +394,19 @@
       (if resize-observer
         (.observe resize-observer container)
         (.addEventListener js/window "resize" resize-listener))
+      (when visibility-observer
+        (.observe visibility-observer container))
       (doseq [[event-name handler] listeners]
         (if (= event-name :wheel)
           (.addEventListener dom "wheel" handler #js {:passive false})
           (.addEventListener dom (name event-name) handler)))
       (swap! state assoc
              :resize-observer resize-observer
+             :visibility-observer visibility-observer
              :resize-listener (when-not resize-observer resize-listener)
              :listeners listeners))
     (let [api #js {:ready (js/Promise.resolve)
-                   :setPointPositions (fn [positions]
+                   :setPointPositions (fn [positions & _opts]
                                         (swap! state assoc :positions positions)
                                         (rebuild-nodes! state)
                                         (rebuild-links! state))

@@ -48,13 +48,21 @@ setPointPositions
 setPointSizes
 zoomToPointByIndex
 # --- Cosmograph config keys passed to new Graph() / setConfigPartial ---
+attribution
 backgroundColor
+cameraFov
+cameraRotationInertia
 curvedLinks
+dimensions
+dontRescale
 enableDrag
+enableSimulation
 fitViewDelay
+fitViewDuration
 fitViewOnInit
 fitViewPadding
 highlightedPointIndices
+hoveredPointCursor
 linkDefaultColor
 linkDefaultWidth
 linkOpacity
@@ -64,8 +72,13 @@ onPointMouseOut
 onPointMouseOver
 pointDefaultColor
 pointDefaultSize
+pointDefaultStrokeWidth
+pointDepthFade
 pointSizeScale
+pointSphereShading
 randomSeed
+renderHoveredPointRing
+rescalePositions
 scalePointsOnZoom
 simulationFriction
 simulationGravity

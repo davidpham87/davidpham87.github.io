@@ -17,7 +17,7 @@
         nav-items (->> (:sectionOrder view)
                        (map (fn [id] {:id id :meta (get sections-map (keyword id))}))
                        (filter (fn [{:keys [meta]}] (and meta (:navLabel meta)))))]
-    [:nav.nav
+    [:nav.nav {:aria-label "Primary"}
      [:div.container
       [:div.nav-inner
        [:a.nav-brand {:href "#top"}
@@ -58,7 +58,8 @@
         (ui/social-links (:links person) "hero-social")]
        [:div.hero-photo-wrapper
         [:img.hero-photo {:src (or (:photo config) "images/photo_casual.jpg")
-                          :alt (:name person) :width 256 :height 256}]
+                          :alt (:name person) :width 256 :height 256
+                          :fetchPriority "high"}]
         [:div.hero-photo-badge
          [:span.dot] [:span (or (:photoBadge config) (:location person))]]]]]]))
 
@@ -120,9 +121,12 @@
            {:ref (fn [el] (reset! dialog-ref el))
             :aria-labelledby "settings-title"
             :aria-describedby "settings-description"
+            :on-close (fn [_]
+                        (when (:open? @latest)
+                          (rf/dispatch [::events/settings-close])))
             :on-click (fn [e]
-                        (when (= e (.-target e))
-                          (let [bounds (.getBoundingClientRect (.-target e))]
+                        (when (identical? (.-currentTarget e) (.-target e))
+                          (let [bounds (.getBoundingClientRect (.-currentTarget e))]
                             (when (or (< (.-clientX e) (.-left bounds))
                                       (> (.-clientX e) (.-right bounds))
                                       (< (.-clientY e) (.-top bounds))
@@ -188,8 +192,9 @@
 
           :else
           [:<>
+           [:a.skip-link.visually-hidden {:href "#main-content"} "Skip to main content"]
            [nav-view view]
-           [:main#main-content
+           [:main#main-content {:tabIndex -1}
             [hero-view view]
             (for [section-id (:sectionOrder view)]
               ^{:key section-id} [section-view view section-id])]

@@ -162,7 +162,7 @@ const map = {
   modelDtype: cache.modelDtype,
   quantization: cache.quantization,
   prompt: cache.prompt,
-  projection: "UMAP (3D, cosine), L2-normalized onto a unit sphere",
+  projection: "UMAP (3D, cosine), centered and L2-normalized onto a unit sphere",
   umap: parameters,
   autoload: embeddingConfig.autoload,
   cache: "data/embedding-cache.json",

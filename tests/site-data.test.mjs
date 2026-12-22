@@ -126,6 +126,11 @@ test("checked-in UMAP positions reproduce deterministically from the int8 cache"
   const { positions } = projectWithUmap(vectors, map.umap);
   const rounded = positions.map((position) => position.map((value) => Number(value.toFixed(6))));
   assert.deepEqual(rounded, map.nodes.map((node) => node.position));
+  const mean = [0, 1, 2].map((axis) =>
+    positions.reduce((sum, p) => sum + p[axis], 0) / positions.length);
+  assert.ok(Math.hypot(...mean) < 0.35, `Expected centered sphere, got centroid ${mean}`);
+  const octants = new Set(positions.map((p) => (p[0] >= 0 ? 1 : 0) + (p[1] >= 0 ? 2 : 0) + (p[2] >= 0 ? 4 : 0)));
+  assert.ok(octants.size >= 5, `Expected nodes across >=5 octants, got ${octants.size}`);
 });
 
 test("all job logos and education banners exist locally", async () => {

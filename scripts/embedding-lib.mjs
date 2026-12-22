@@ -112,11 +112,13 @@ export function projectWithUmap(vectors, options = {}) {
     distanceFn: cosineDistance,
   });
   const embedding = umap.fit(vectors);
+  const centroid = Array.from({ length: parameters.nComponents }, (_, axis) =>
+    embedding.reduce((sum, position) => sum + position[axis], 0) / embedding.length);
   const positions = embedding.map((position, index) => {
-    const values = Array.from(position);
-    const norm = Math.hypot(...values);
+    const centered = Array.from(position, (value, axis) => value - centroid[axis]);
+    const norm = Math.hypot(...centered);
     if (norm < 1e-12) return normalizeVector(vectors[index].slice(0, 3));
-    return values.map((value) => value / norm);
+    return centered.map((value) => value / norm);
   });
   return { positions, embedding, parameters };
 }

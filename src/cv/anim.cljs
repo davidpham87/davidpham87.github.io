@@ -13,8 +13,8 @@
     (let [doc (.-documentElement js/document)
           max (- (.-scrollHeight doc) (.-clientHeight doc))
           y (.-scrollY js/window)
-          pct (if (pos? max) (* 100 (/ y max)) 0)]
-      (set! (.-width (.-style bar)) (str pct "%")))))
+          ratio (if (pos? max) (min 1 (max 0 (/ y max))) 0)]
+      (set! (.-transform (.-style bar)) (str "scaleX(" ratio ")")))))
 
 (defn setup! []
   (.addEventListener js/window "scroll" update-progress! #js {:passive true})

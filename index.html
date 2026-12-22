@@ -10,13 +10,18 @@
     <meta property="og:type" content="website">
     <meta property="og:image" content="images/photo_casual.jpg">
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
+    <meta name="color-scheme" content="light dark">
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <script>
       (() => {
         try {
           const theme = localStorage.getItem("cv-theme");
           const valid = ["gemini", "apple", "cyberpunk", "mono", "sunset"];
-          if (valid.includes(theme)) document.documentElement.dataset.theme = theme;
+          if (valid.includes(theme)) {
+            document.documentElement.dataset.theme = theme;
+            const meta = document.querySelector('meta[name="color-scheme"]');
+            if (meta) meta.content = (theme === "cyberpunk" || theme === "sunset") ? "dark" : "light";
+          }
         } catch {}
       })();
     </script>
