@@ -117,13 +117,12 @@
               :disabled (zero? @active-idx)
               :on-click #(scroll-carousel! @track-ref -1)}
              (icon "arrowRight" "carousel-nav-icon carousel-nav-icon-prev")]
-            [:div.carousel-dots {:role "tablist"}
+            [:div.carousel-dots {:role "group" :aria-label "Slide pagination"}
              (for [idx (range item-count)]
                ^{:key idx}
                [:button.carousel-dot
                 {:type "button"
-                 :role "tab"
-                 :aria-selected (str (= idx @active-idx))
+                 :aria-current (when (= idx @active-idx) "true")
                  :aria-label (str "Go to item " (inc idx))
                  :class (when (= idx @active-idx) "is-active")
                  :on-click #(go-to idx)}])]

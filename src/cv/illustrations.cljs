@@ -408,4 +408,5 @@
   ([name] (svg name nil))
   ([name class-name]
    [:span {:class class-name
+           :aria-hidden "true"
            :dangerouslySetInnerHTML (r/unsafe-html (get illustrations name (get illustrations "default")))}]))

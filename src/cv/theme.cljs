@@ -30,14 +30,21 @@
     (.getItem js/localStorage storage-key)
     (catch :default _ nil)))
 
+(defn- sync-color-scheme-meta! [scheme]
+  (when (and (exists? js/document) (fn? (.-querySelector js/document)))
+    (when-let [meta (.querySelector js/document "meta[name=\"color-scheme\"]")]
+      (set! (.-content meta) scheme))))
+
 (defn apply-theme!
   "Applies `theme` to the document root, persists it, and emits a
    `cv:themechange` DOM event. Returns the normalized theme name."
   [theme available-themes]
   (let [selected (normalize-theme theme available-themes)
+        scheme (if (dark-theme? selected) "dark" "light")
         root (.-documentElement js/document)]
     (set! (.. root -dataset -theme) selected)
-    (set! (.. root -style -colorScheme) (if (dark-theme? selected) "dark" "light"))
+    (set! (.. root -style -colorScheme) scheme)
+    (sync-color-scheme-meta! scheme)
     (try
       (.setItem js/localStorage storage-key selected)
       (catch :default _))

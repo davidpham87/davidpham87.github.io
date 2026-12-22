@@ -5,6 +5,7 @@
             [clojure.string :as str]
             ["@cosmograph/cosmos" :as cosmos]
             [cv.embedding-three :as three]
+            [cv.theme :as theme]
             [cv.ui :as ui]
             [cv.util :as util]
             [cv.events :as events]
@@ -12,7 +13,8 @@
             [cv.viz :as viz]))
 
 (defonce ^:private engine
-  (atom {:graph nil :renderer-type nil :nodes [] :index-by-id {} :last-selected nil}))
+  (atom {:graph nil :renderer-type nil :nodes [] :index-by-id {}
+         :links [] :last-selected nil :last-theme nil}))
 
 (def type-labels {"company" "Company" "education" "Education" "skill" "Skill"})
 
@@ -40,11 +42,26 @@
   (let [[r g b a] (hex->rgba hex alpha)]
     [(/ r 255) (/ g 255) (/ b 255) a]))
 
+(defn- js-rgba [hex alpha]
+  (let [[r g b a] (rgba-float hex alpha)]
+    #js [r g b a]))
+
+(defn- link-rgb [theme-name]
+  (if (theme/dark-theme? theme-name)
+    [0.65 0.74 0.94]
+    [0.24 0.34 0.54]))
+
+(defn- link-alpha [visible? similarity theme-name]
+  (let [dark? (theme/dark-theme? theme-name)]
+    (if visible?
+      (+ (if dark? 0.22 0.20) (* (max 0 (or similarity 0)) (if dark? 0.42 0.38)))
+      0.01)))
+
 (defn- base-size [node]
   (case (:type node)
-    "company" 16
-    "education" 18
-    11))
+    "company" 18
+    "education" 20
+    13))
 
 (defn- node-color [colors node alpha]
   (rgba-float (get colors (keyword (:type node)) (:skill colors)) alpha))
@@ -57,9 +74,8 @@
         longitude (js/Math.atan2 (or z 0) (or x 0))
         hue (mod (+ (/ (* longitude 180) js/Math.PI) 360) 360)
         lat (max -1 (min 1 (or y 0)))
-        lightness (+ 0.45 (* 0.15 lat))
-        saturation 0.7
-        ;; HSL -> RGB
+        lightness (+ 0.44 (* 0.14 lat))
+        saturation 0.75
         c (* (- 1 (js/Math.abs (- (* 2 lightness) 1))) saturation)
         h' (/ hue 60)
         x' (* c (- 1 (js/Math.abs (- (mod h' 2) 1))))
@@ -79,55 +95,72 @@
     (node-color colors node alpha)))
 
 (defn- fill-rgba! [^js arr idx rgba]
-  (aset arr (* idx 4) (nth rgba 0))
-  (aset arr (+ (* idx 4) 1) (nth rgba 1))
-  (aset arr (+ (* idx 4) 2) (nth rgba 2))
-  (aset arr (+ (* idx 4) 3) (nth rgba 3)))
+  (let [offset (* idx 4)]
+    (aset arr offset (nth rgba 0))
+    (aset arr (+ offset 1) (nth rgba 1))
+    (aset arr (+ offset 2) (nth rgba 2))
+    (aset arr (+ offset 3) (nth rgba 3))))
+
+(defn- apply-point-style! [graph nodes map-state]
+  (let [colors (theme-type-colors)
+        color-mode (or (:color-mode map-state) :type)
+        n (count nodes)
+        point-colors (js/Float32Array. (* n 4))
+        point-sizes (js/Float32Array. n)
+        selected-id (:selected-id map-state)
+        hovered-id (:hovered-id map-state)
+        filter-type (:filter map-state)
+        query (:query map-state)]
+    (doseq [[idx node] (map-indexed vector nodes)]
+      (let [visible (util/node-matches? node filter-type query)
+            selected (= selected-id (:id node))
+            hovered (= hovered-id (:id node))
+            size (base-size node)
+            alpha (if visible 1 0.1)]
+        (fill-rgba! point-colors idx (node-color-for-mode colors color-mode node alpha))
+        (aset point-sizes idx (cond selected (* size 1.9) hovered (* size 1.45) :else size))))
+    (.setPointColors graph point-colors)
+    (.setPointSizes graph point-sizes)))
+
+(defn- apply-link-style! [graph nodes links map-state theme-name]
+  (let [link-count (count links)
+        link-colors (js/Float32Array. (* link-count 4))
+        link-widths (js/Float32Array. link-count)
+        [lr lg lb] (link-rgb theme-name)
+        show-links (:show-links map-state)
+        filter-type (:filter map-state)
+        query (:query map-state)]
+    (doseq [[idx link] (map-indexed vector links)]
+      (let [source (get nodes (:source-idx link))
+            target (get nodes (:target-idx link))
+            visible (and show-links
+                         (util/node-matches? source filter-type query)
+                         (util/node-matches? target filter-type query))
+            similarity (max 0 (or (:similarity link) 0))
+            alpha (link-alpha visible similarity theme-name)]
+        (fill-rgba! link-colors idx [lr lg lb alpha])
+        (aset link-widths idx (if visible (+ 0.75 (* similarity 1.35)) 0.3))))
+    (.setLinkColors graph link-colors)
+    (.setLinkWidths graph link-widths)))
+
+(defn- update-selection! [graph index-by-id selected-id last-selected]
+  (when (not= selected-id last-selected)
+    (if-let [idx (and selected-id (get index-by-id selected-id))]
+      (do
+        (.setConfigPartial graph #js {:highlightedPointIndices #js [idx]})
+        (.zoomToPointByIndex graph idx 500 2.5))
+      (.setConfigPartial graph #js {:highlightedPointIndices #js []}))))
 
 (defn- update-visibility! [{:keys [map-state theme-name]}]
-  (let [{:keys [graph nodes index-by-id last-selected]} @engine]
-    (when graph
-      (let [colors (theme-type-colors)
-            color-mode (or (:color-mode map-state) :type)
-            n (count nodes)
-            point-colors (js/Float32Array. (* n 4))
-            point-sizes (js/Float32Array. n)
-            selected-id (:selected-id map-state)
-            hovered-id (:hovered-id map-state)
-            filter-type (:filter map-state)
-            query (:query map-state)]
-        (doseq [[idx node] (map-indexed vector nodes)]
-          (let [visible (util/node-matches? node filter-type query)
-                selected (= selected-id (:id node))
-                hovered (= hovered-id (:id node))
-                size (base-size node)]
-            (fill-rgba! point-colors idx (node-color-for-mode colors color-mode node (if visible 1 0.08)))
-            (aset point-sizes idx (cond selected (* size 2) hovered (* size 1.5) :else size))))
-        (.setPointColors graph point-colors)
-        (.setPointSizes graph point-sizes)
-        (let [links (get-in @engine [:links])
-              link-count (count links)
-              link-colors (js/Float32Array. (* link-count 4))
-              link-widths (js/Float32Array. link-count)
-              show-links (:show-links map-state)]
-          (doseq [[idx link] (map-indexed vector links)]
-            (let [source (get nodes (:source-idx link))
-                  target (get nodes (:target-idx link))
-                  visible (and show-links
-                               (util/node-matches? source filter-type query)
-                               (util/node-matches? target filter-type query))
-                  similarity (max 0 (or (:similarity link) 0))
-                  alpha (if visible (+ 0.04 (* similarity 0.16)) 0.005)]
-              (fill-rgba! link-colors idx [0.6 0.65 0.8 alpha])
-              (aset link-widths idx (if visible (+ 0.35 (* similarity 0.65)) 0.25))))
-          (.setLinkColors graph link-colors)
-          (.setLinkWidths graph link-widths))
-        (.setConfigPartial graph #js {:backgroundColor (css-var "--color-bg" "#0a0a0f")})
-        (when (and selected-id (not= selected-id last-selected))
-          (when-let [idx (get index-by-id selected-id)]
-            (.setConfigPartial graph #js {:highlightedPointIndices #js [idx]})
-            (.zoomToPointByIndex graph idx 500 2.5)))
-        (swap! engine assoc :last-selected selected-id)))))
+  (let [{:keys [graph nodes links index-by-id last-selected last-theme]} @engine]
+    (when (and graph map-state)
+      (apply-point-style! graph nodes map-state)
+      (apply-link-style! graph nodes links map-state theme-name)
+      (when (not= theme-name last-theme)
+        (.setConfigPartial graph #js {:backgroundColor (css-var "--color-surface-sunken" "#f0f4f9")}))
+      (update-selection! graph index-by-id (:selected-id map-state) last-selected)
+      (.render graph)
+      (swap! engine assoc :last-selected (:selected-id map-state) :last-theme theme-name))))
 
 (defn- destroy! []
   (when-let [graph (:graph @engine)]
@@ -135,7 +168,8 @@
       (.destroy graph)
       (catch :default error
         (js/console.warn "Graph renderer cleanup failed:" error))))
-  (reset! engine {:graph nil :renderer-type nil :nodes [] :index-by-id {} :last-selected nil}))
+  (reset! engine {:graph nil :renderer-type nil :nodes [] :index-by-id {}
+                  :links [] :last-selected nil :last-theme nil}))
 
 (declare start!)
 
@@ -151,7 +185,71 @@
       (rf/dispatch [::events/map-set-renderer-type nil])
       (rf/dispatch [::events/map-set-status :error]))))
 
-(defn- start! [canvas-el embedding-map {:keys [on-status! on-tooltip!] :as callbacks} renderer-type]
+(defn- build-config [nodes on-tooltip! colors theme-name]
+  (let [[lr lg lb] (link-rgb theme-name)]
+    #js {:spaceDimensions 3
+         :spaceSize 4096
+         :backgroundColor (css-var "--color-surface-sunken" "#f0f4f9")
+         :pointDefaultColor (js-rgba (:skill colors) 1)
+         :pointDefaultSize 14
+         :pointSizeScale 7.0
+         :pointSphereShading true
+         :pointDepthFade 0.45
+         :pointDefaultStrokeWidth 1.2
+         :scalePointsOnZoom true
+         :renderHoveredPointRing true
+         :hoveredPointCursor "pointer"
+         :linkDefaultColor #js [lr lg lb 0.38]
+         :linkDefaultWidth 1.4
+         :linkOpacity 0.72
+         :curvedLinks false
+         :enableSimulation false
+         :rescalePositions false
+         :simulationGravity 0
+         :simulationRepulsion 0
+         :simulationRepulsionTheta 1.2
+         :simulationLinkSpring 0
+         :simulationLinkDistance 80
+         :simulationFriction 1
+         :enableDrag true
+         :cameraFov 45
+         :cameraRotationInertia true
+         :fitViewOnInit true
+         :fitViewDelay 250
+         :fitViewDuration 500
+         :fitViewPadding 0.22
+         :randomSeed 42
+         :attribution ""
+         :onClick (fn [index _point _event]
+                    (when (and (some? index) (>= index 0))
+                      (rf/dispatch [::events/map-select (:id (get nodes index))])))
+         :onPointMouseOver (fn [index _point event _h _o]
+                             (when (and (some? index) (>= index 0))
+                               (let [node (get nodes index)]
+                                 (rf/dispatch [::events/map-hover (:id node)])
+                                 (on-tooltip! node event))))
+         :onPointMouseOut (fn [_event]
+                            (rf/dispatch [::events/map-hover nil])
+                            (on-tooltip! nil nil))
+         :onBackgroundClick (fn [_event]
+                              (rf/dispatch [::events/map-select nil]))}))
+
+(defn- build-geometry [nodes links*]
+  (let [sphere-radius 2000
+        positions (js/Float32Array. (* (count nodes) 3))
+        link-array (js/Float32Array. (* (count links*) 2))]
+    (doseq [[idx node] (map-indexed vector nodes)]
+      (let [[x y z] (:position node)
+            offset (* idx 3)]
+        (aset positions offset (* sphere-radius (or x 0)))
+        (aset positions (+ offset 1) (* sphere-radius (or y 0)))
+        (aset positions (+ offset 2) (* sphere-radius (or z 0)))))
+    (doseq [[idx link] (map-indexed vector links*)]
+      (aset link-array (* idx 2) (or (:source-idx link) 0))
+      (aset link-array (+ (* idx 2) 1) (or (:target-idx link) 0)))
+    {:positions positions :links link-array}))
+
+(defn- start! [canvas-el embedding-map {:keys [on-status! on-tooltip! get-latest] :as callbacks} renderer-type]
   (destroy!)
   (.replaceChildren canvas-el)
   (on-status! :loading)
@@ -166,43 +264,10 @@
                                 :source-idx (get index-by-id (:source link))
                                 :target-idx (get index-by-id (:target link))))
                        links)
-          colors (theme-type-colors)
-          sphere-radius 2000
-          config #js {:spaceDimensions 3
-                      :spaceSize 4096
-                      :backgroundColor (css-var "--color-bg" "#0a0a0f")
-                      :pointDefaultColor (rgba-float (:skill colors) 1)
-                      :pointDefaultSize 11
-                      :pointSizeScale 1
-                      :scalePointsOnZoom true
-                      :linkDefaultColor #js [0.6 0.65 0.8 0.12]
-                      :linkDefaultWidth 0.5
-                      :linkOpacity 0.18
-                      :curvedLinks false
-                      :simulationGravity 0
-                      :simulationRepulsion 0
-                      :simulationRepulsionTheta 1.2
-                      :simulationLinkSpring 0
-                      :simulationLinkDistance 80
-                      :simulationFriction 1
-                      :enableDrag true
-                      :fitViewOnInit true
-                      :fitViewDelay 800
-                      :fitViewPadding 0.15
-                      :randomSeed 42
-                      :onClick (fn [index _point _event]
-                                 (when (and (some? index) (>= index 0))
-                                   (rf/dispatch [::events/map-select (:id (get nodes index))])))
-                      :onPointMouseOver (fn [index _point event _h _o]
-                                          (when (and (some? index) (>= index 0))
-                                            (let [node (get nodes index)]
-                                              (rf/dispatch [::events/map-hover (:id node)])
-                                              (on-tooltip! node event))))
-                      :onPointMouseOut (fn [_event]
-                                         (rf/dispatch [::events/map-hover nil])
-                                         (on-tooltip! nil nil))
-                      :onBackgroundClick (fn [_event]
-                                           (rf/dispatch [::events/map-select nil]))}
+          latest-state (or (when get-latest (get-latest)) {})
+          theme-name (or (:theme-name latest-state) "gemini")
+          map-state (or (:map-state latest-state) {:filter "all" :query "" :show-links true :color-mode :type})
+          config (build-config nodes on-tooltip! (theme-type-colors) theme-name)
           graph (if (= renderer-type :three)
                   (three/create-graph canvas-el config)
                   (cosmos/Graph. canvas-el config))]
@@ -211,36 +276,16 @@
              :index-by-id index-by-id
              :links links*
              :graph graph
-             :renderer-type renderer-type)
+             :renderer-type renderer-type
+             :last-theme theme-name)
       (-> (.-ready graph)
           (.then
            (fn []
-             (let [n (count nodes)
-                   positions (js/Float32Array. (* n 3))
-                   point-colors (js/Float32Array. (* n 4))
-                   point-sizes (js/Float32Array. n)]
-               (doseq [[idx node] (map-indexed vector nodes)]
-                 (let [[x y z] (:position node)]
-                   (aset positions (* idx 3) (* sphere-radius (or x 0)))
-                   (aset positions (+ (* idx 3) 1) (* sphere-radius (or y 0)))
-                   (aset positions (+ (* idx 3) 2) (* sphere-radius (or z 0))))
-                 (fill-rgba! point-colors idx (node-color colors node 1))
-                 (aset point-sizes idx (base-size node)))
-               (.setPointPositions graph positions)
-               (.setPointColors graph point-colors)
-               (.setPointSizes graph point-sizes)
-               (let [link-array (js/Float32Array. (* 2 (count links*)))
-                     link-colors (js/Float32Array. (* 4 (count links*)))
-                     link-widths (js/Float32Array. (count links*))]
-                 (doseq [[idx link] (map-indexed vector links*)]
-                   (aset link-array (* idx 2) (or (:source-idx link) 0))
-                   (aset link-array (+ (* idx 2) 1) (or (:target-idx link) 0))
-                   (let [similarity (max 0 (or (:similarity link) 0))]
-                     (fill-rgba! link-colors idx [0.6 0.65 0.8 (+ 0.04 (* similarity 0.16))])
-                     (aset link-widths idx (+ 0.35 (* similarity 0.65)))))
-                 (.setLinks graph link-array)
-                 (.setLinkColors graph link-colors)
-                 (.setLinkWidths graph link-widths))
+             (let [{:keys [positions links]} (build-geometry nodes links*)]
+               (.setPointPositions graph positions #js {:dimensions 3 :dontRescale true})
+               (.setLinks graph links)
+               (apply-point-style! graph nodes map-state)
+               (apply-link-style! graph nodes links* map-state theme-name)
                (.render graph)
                (on-status! :ready)
                (rf/dispatch [::events/map-set-renderer-type renderer-type])
@@ -267,6 +312,7 @@
         latest (atom nil)
         observer (atom nil)
         callbacks {:on-status! #(reset! status %)
+                   :get-latest #(deref latest)
                    :on-tooltip! (fn [node event]
                                   (if (and node event @wrap-ref)
                                     (let [rect (.getBoundingClientRect @wrap-ref)]
@@ -359,7 +405,7 @@
     [:aside.cosmograph-sidebar {:aria-label "Graph nodes"}
      [:input.cosmograph-search-input
       {:type "search"
-       :placeholder "Find a company, school, or skill…"
+       :placeholder "Search nodes…"
        :aria-label "Search graph nodes"
        :value (:query map-state)
        :on-change (fn [e] (rf/dispatch [::events/map-set-query (.. e -target -value)]))}]

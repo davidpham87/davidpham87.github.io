@@ -80,7 +80,15 @@
   --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
   --transition-base: 250ms cubic-bezier(0.2, 0, 0, 1);
   --transition-slow: 400ms cubic-bezier(0.2, 0, 0, 1);
+  color-scheme: light dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
 }
 
 :root[data-theme="apple"] {
@@ -1008,9 +1016,11 @@ button {
 
 .nav-progress-bar {
   height: 100%;
-  width: 0;
+  width: 100%;
   background: linear-gradient(90deg, var(--color-primary), var(--color-primary-muted));
-  transition: width 0.08s linear;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.08s linear;
 }
 
 .flip-card.is-flipped .flip-card-inner {
@@ -2703,19 +2713,48 @@ button {
 
 /* ---------- Reduced Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
   }
 
   .reveal {
     opacity: 1;
     transform: none;
+    transition: opacity var(--transition-fast);
   }
+
+  .flip-card-inner,
+  .settings-dialog[open],
+  .loading-spinner {
+    animation: none;
+    transition: none;
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  text-decoration: none;
+  font-weight: var(--weight-semibold);
 }
 
 body {
@@ -2940,6 +2979,7 @@ header[id] {
   width: min(92vw, 36rem);
   max-width: 36rem;
   max-height: 90vh;
+  margin: auto;
   padding: 0;
   overflow: hidden;
   color: var(--color-text);

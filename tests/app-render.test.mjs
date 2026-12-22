@@ -168,6 +168,9 @@ test("theme switching updates the root dataset and persists", async () => {
   assert.equal(document.documentElement.dataset.theme, "cyberpunk");
   assert.equal(window.localStorage.getItem("cv-theme"), "cyberpunk");
   assert.equal(document.documentElement.style.colorScheme, "dark");
+  assert.equal(document.querySelector('meta[name="color-scheme"]').content, "dark");
+  assert.ok(document.querySelector("a.skip-link[href='#main-content']"));
+  assert.equal(document.querySelector("nav.nav").getAttribute("aria-label"), "Primary");
   window.close();
 });
 
