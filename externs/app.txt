@@ -35,7 +35,7 @@ floatOffset
 floatSpeed
 isParticles
 rotationSpeed
-# --- Cosmograph Cosmos Graph methods (cv.cosmograph) ---
+# --- Three.js spherical graph methods & callbacks (cv.cosmograph / cv.embedding-three) ---
 destroy
 fitView
 ready
@@ -46,56 +46,26 @@ setLinks
 setPointColors
 setPointPositions
 setPointSizes
+zoomBy
 zoomToPointByIndex
-# --- Cosmograph config keys passed to new Graph() / setConfigPartial ---
-attribution
+# --- Three.js graph config & callback keys ---
 backgroundColor
-cameraFov
-cameraRotationInertia
-curvedLinks
-dimensions
-dontRescale
-enableDrag
-enableSimulation
-fitViewDelay
-fitViewDuration
-fitViewOnInit
-fitViewPadding
 highlightedPointIndices
-hoveredPointCursor
-linkDefaultColor
-linkDefaultWidth
-linkOpacity
 onBackgroundClick
 onClick
 onPointMouseOut
 onPointMouseOver
-pointDefaultColor
-pointDefaultSize
-pointDefaultStrokeWidth
-pointDepthFade
-pointSizeScale
-pointSphereShading
-randomSeed
-renderHoveredPointRing
-rescalePositions
-scalePointsOnZoom
-simulationFriction
-simulationGravity
-simulationLinkDistance
-simulationLinkSpring
-simulationRepulsion
-simulationRepulsionTheta
-spaceDimensions
-spaceSize
 domElement
 intersectObjects
 needsUpdate
 nodeIndex
 object
 opacity
+pointerId
+releasePointerCapture
 remove
 setClearColor
 setFromCamera
+setPointerCapture
 # --- stable host/test hook (cv.viz): window.__cvVizExternal provides viz out-of-band ---
 __cvVizExternal

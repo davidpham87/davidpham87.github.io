@@ -57,24 +57,24 @@
                     (TorusGeometry. 0.8 0.3 8 16)
                     (BoxGeometry. 1 1 1)]
         shapes (atom [])]
-    (dotimes [i 24]
+    (dotimes [i 28]
       (let [geometry (nth geometries (mod i (count geometries)))
             color (nth colors (mod i (count colors)))
             material (MeshBasicMaterial.
                       #js {:color (Color. (nth color 0) (nth color 1) (nth color 2))
                            :wireframe true
                            :transparent true
-                           :opacity (+ 0.08 (* (js/Math.random) 0.12))})
+                           :opacity (+ 0.12 (* (js/Math.random) 0.14))})
             mesh (Mesh. geometry material)]
         (.set (.-position mesh)
-              (* (- (js/Math.random) 0.5) 80)
-              (* (- (js/Math.random) 0.5) 60)
-              (- (* (- (js/Math.random) 0.5) 40) 10))
+              (* (- (js/Math.random) 0.5) 95)
+              (* (- (js/Math.random) 0.5) 70)
+              (- (* (- (js/Math.random) 0.5) 42) 10))
         (.set (.-rotation mesh)
               (* (js/Math.random) js/Math.PI)
               (* (js/Math.random) js/Math.PI)
               (* (js/Math.random) js/Math.PI))
-        (.setScalar (.-scale mesh) (+ 0.5 (* (js/Math.random) 2.5)))
+        (.setScalar (.-scale mesh) (+ 1.8 (* (js/Math.random) 4.4)))
         (set! (.-userData mesh)
               #js {:rotationSpeed #js {:x (* (- (js/Math.random) 0.5) 0.003)
                                        :y (* (- (js/Math.random) 0.5) 0.003)
@@ -82,26 +82,26 @@
                    :floatSpeed (+ 0.2 (* (js/Math.random) 0.5))
                    :floatOffset (* (js/Math.random) js/Math.PI 2)
                    :baseY (.. mesh -position -y)
-                   :driftSpeed (* (- (js/Math.random) 0.5) 0.01)})
+                   :driftSpeed (* (- (js/Math.random) 0.5) 0.012)})
         (.add scene mesh)
         (swap! shapes conj mesh)))
     ;; Particle field
-    (let [particle-count 200
+    (let [particle-count 240
           positions (js/Float32Array. (* particle-count 3))
           color-arr (js/Float32Array. (* particle-count 3))]
       (dotimes [i particle-count]
-        (aset positions (* i 3) (* (- (js/Math.random) 0.5) 100))
-        (aset positions (+ (* i 3) 1) (* (- (js/Math.random) 0.5) 80))
-        (aset positions (+ (* i 3) 2) (- (* (- (js/Math.random) 0.5) 50) 20))
+        (aset positions (* i 3) (* (- (js/Math.random) 0.5) 110))
+        (aset positions (+ (* i 3) 1) (* (- (js/Math.random) 0.5) 85))
+        (aset positions (+ (* i 3) 2) (- (* (- (js/Math.random) 0.5) 50) 16))
         (let [color (nth colors (mod i (count colors)))]
           (aset color-arr (* i 3) (nth color 0))
           (aset color-arr (+ (* i 3) 1) (nth color 1))
           (aset color-arr (+ (* i 3) 2) (nth color 2))))
       (let [geometry (BufferGeometry.)
-            material (PointsMaterial. #js {:size 0.15
+            material (PointsMaterial. #js {:size 0.38
                                            :vertexColors true
                                            :transparent true
-                                           :opacity 0.4
+                                           :opacity 0.55
                                            :sizeAttenuation true})
             particles (Points. geometry material)]
         (.setAttribute geometry "position" (BufferAttribute. positions 3))
@@ -130,10 +130,10 @@
                   (set! (.. shape -rotation -z) (+ (.. shape -rotation -z) (.-z rot-speed)))
                   (set! (.. shape -position -y)
                         (+ (.-baseY data)
-                           (* (js/Math.sin (+ (* time (.-floatSpeed data)) (.-floatOffset data))) 3)))
+                           (* (js/Math.sin (+ (* time (.-floatSpeed data)) (.-floatOffset data))) 4.2)))
                   (set! (.. shape -position -x) (+ (.. shape -position -x) (.-driftSpeed data)))
-                  (when (> (.. shape -position -x) 50) (set! (.. shape -position -x) -50))
-                  (when (< (.. shape -position -x) -50) (set! (.. shape -position -x) 50)))))
+                  (when (> (.. shape -position -x) 56) (set! (.. shape -position -x) -56))
+                  (when (< (.. shape -position -x) -56) (set! (.. shape -position -x) 56)))))
             (set! (.. camera -position -x) (* (js/Math.sin (* time 0.1)) 3))
             (set! (.. camera -position -y) (* (js/Math.cos (* time 0.13)) 2))
             (.lookAt camera (.-position scene))

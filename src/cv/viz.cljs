@@ -1,7 +1,7 @@
 (ns cv.viz
   "Lazy loader + registry for the heavy 3D visualizations (the three.js background
-   and the Cosmograph graph). Those namespaces live in a separate :viz module that
-   is fetched on demand via shadow.loader, keeping the initial bundle small.
+   and spherical embedding graph). Those namespaces live in a separate :viz module
+   fetched on demand via shadow.loader, keeping the initial bundle small.
    cv.cosmograph / cv.background register themselves here once the module loads."
   (:require [reagent.core :as r]
             [shadow.loader :as loader]))

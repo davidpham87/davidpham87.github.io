@@ -24,6 +24,8 @@
 (def ^:private position-scale 0.002)
 (def ^:private node-scale 0.025)
 (def ^:private camera-distance 9.5)
+(def ^:private min-radius 2.4)
+(def ^:private max-radius 22.0)
 
 (defn- css-var [name fallback]
   (let [v (.getPropertyValue (.getComputedStyle js/window (.-documentElement js/document)) name)]
@@ -171,13 +173,25 @@
           (+ (.-z target) (* radius (js/Math.sin phi) (js/Math.cos theta))))
     (.lookAt (:camera s) target)))
 
+(defn- render-once! [state]
+  (update-camera! state)
+  (.render (:renderer @state) (:scene @state) (:camera @state)))
+
+(defn- clamp-radius [radius]
+  (max min-radius (min max-radius radius)))
+
+(defn- zoom-by! [state factor]
+  (let [next (clamp-radius (* (:radius @state) factor))]
+    (swap! state assoc :radius next)
+    (render-once! state)))
+
 (defn- reset-view! [state]
   (swap! state assoc
          :theta 0
          :phi (/ js/Math.PI 2)
          :radius camera-distance)
   (.set (:target @state) 0 0 0)
-  (update-camera! state))
+  (render-once! state))
 
 (defn- focus-node! [state idx]
   (let [s @state
@@ -189,7 +203,7 @@
             z (* position-scale (aget positions (+ offset 2)))]
         (.set (:target s) x y z)
         (swap! state assoc :radius 5.5)
-        (update-camera! state)))))
+        (render-once! state)))))
 
 (declare animate!)
 
@@ -200,8 +214,7 @@
       (when (and (not (.-hidden js/document)) (not= false (:in-view? s)))
         (when (and (:auto-rotate? s) (not (:dragging? s)))
           (swap! state update :theta + 0.001))
-        (update-camera! state)
-        (.render (:renderer s) (:scene s) (:camera s))))))
+        (render-once! state)))))
 
 (defn- start-render! [state]
   (when-not (:running? @state)
@@ -236,49 +249,97 @@
       (when-let [callback (.-onPointMouseOut config)]
         (callback event)))))
 
+(defn- pinch-distance [pointers]
+  (let [[[x1 y1] [x2 y2]] (take 2 (vals pointers))]
+    (js/Math.hypot (- x2 x1) (- y2 y1))))
+
 (defn- pointer-move! [state event]
-  (if (:dragging? @state)
-    (let [last (:last-pointer @state)
-          dx (- (.-clientX event) (.-x last))
-          dy (- (.-clientY event) (.-y last))]
-      (swap! state assoc
-             :theta (- (:theta @state) (* dx 0.005))
-             :phi (max 0.15 (min (- js/Math.PI 0.15)
-                                 (- (:phi @state) (* dy 0.005))))
-             :last-pointer #js {:x (.-clientX event) :y (.-clientY event)})
-      (set! (.. (:dom @state) -style -cursor) "grabbing")
-      (update-camera! state)
-      (when (some? (:hovered-index @state))
-        (when-let [callback (.-onPointMouseOut (:config @state))]
-          (callback event))
-        (swap! state assoc :hovered-index nil)))
-    (hover-node! state event)))
+  (let [pid (.-pointerId event)
+        pointers (get @state :pointers {})]
+    (when (contains? pointers pid)
+      (swap! state assoc-in [:pointers pid] [(.-clientX event) (.-clientY event)]))
+    (let [updated (get @state :pointers {})]
+      (cond
+        (>= (count updated) 2)
+        (let [dist (pinch-distance updated)
+              prev (:pinch-distance @state)]
+          (when (and prev (pos? prev) (pos? dist))
+            (zoom-by! state (/ prev dist)))
+          (swap! state assoc :pinch-distance dist :dragging? true))
+
+        (:dragging? @state)
+        (let [last (:last-pointer @state)
+              dx (- (.-clientX event) (.-x last))
+              dy (- (.-clientY event) (.-y last))]
+          (swap! state assoc
+                 :theta (- (:theta @state) (* dx 0.005))
+                 :phi (max 0.15 (min (- js/Math.PI 0.15)
+                                     (- (:phi @state) (* dy 0.005))))
+                 :last-pointer #js {:x (.-clientX event) :y (.-clientY event)})
+          (set! (.. (:dom @state) -style -cursor) "grabbing")
+          (render-once! state)
+          (when (some? (:hovered-index @state))
+            (when-let [callback (.-onPointMouseOut (:config @state))]
+              (callback event))
+            (swap! state assoc :hovered-index nil)))
+
+        :else
+        (hover-node! state event)))))
 
 (defn- pointer-leave! [state event]
   (when (some? (:hovered-index @state))
     (when-let [callback (.-onPointMouseOut (:config @state))]
       (callback event)))
-  (swap! state assoc :hovered-index nil :dragging? false)
-  (set! (.. (:dom @state) -style -cursor) "grab"))
+  (when (empty? (get @state :pointers {}))
+    (swap! state assoc :hovered-index nil :dragging? false :pinch-distance nil)
+    (set! (.. (:dom @state) -style -cursor) "grab")))
 
 (defn- pointer-down! [state event]
-  (swap! state assoc
-         :pointer-down #js {:x (.-clientX event) :y (.-clientY event)}
-         :last-pointer #js {:x (.-clientX event) :y (.-clientY event)}
-         :dragging? true)
-  (set! (.. (:dom @state) -style -cursor) "grabbing"))
+  (let [pid (.-pointerId event)
+        dom (:dom @state)]
+    (when (fn? (.-setPointerCapture dom))
+      (try (.setPointerCapture dom pid) (catch :default _)))
+    (swap! state update :pointers assoc pid [(.-clientX event) (.-clientY event)])
+    (let [pointers (get @state :pointers {})]
+      (if (>= (count pointers) 2)
+        (swap! state assoc :pinch-distance (pinch-distance pointers) :dragging? true)
+        (swap! state assoc
+               :pointer-down #js {:x (.-clientX event) :y (.-clientY event)}
+               :last-pointer #js {:x (.-clientX event) :y (.-clientY event)}
+               :pinch-distance nil
+               :dragging? true)))
+    (set! (.. dom -style -cursor) "grabbing")))
 
-(defn- pointer-up! [state _event]
-  (swap! state assoc :dragging? false)
-  (set! (.. (:dom @state) -style -cursor) "grab"))
+(defn- pointer-up! [state event]
+  (let [pid (.-pointerId event)
+        dom (:dom @state)]
+    (when (fn? (.-releasePointerCapture dom))
+      (try (.releasePointerCapture dom pid) (catch :default _)))
+    (swap! state update :pointers dissoc pid)
+    (let [remaining (get @state :pointers {})]
+      (if (empty? remaining)
+        (do
+          (swap! state assoc :dragging? false :pinch-distance nil)
+          (set! (.. dom -style -cursor) "grab"))
+        (let [[x y] (first (vals remaining))]
+          (swap! state assoc :pinch-distance nil :last-pointer #js {:x x :y y}))))))
 
 (defn- wheel! [state event]
   (.preventDefault event)
-  (let [unit (if (= 1 (.-deltaMode event)) 16 1)
-        delta (* (.-deltaY event) unit)
-        radius (max 3.5 (min 18 (* (:radius @state) (js/Math.exp (* delta 0.001)))))]
-    (swap! state assoc :radius radius)
-    (update-camera! state)))
+  (let [unit (case (.-deltaMode event) 1 16 2 100 1)
+        delta (* (.-deltaY event) unit)]
+    (zoom-by! state (js/Math.exp (* delta 0.0012)))))
+
+(defn- key-down! [state event]
+  (case (.-key event)
+    ("+" "=") (do (.preventDefault event) (zoom-by! state 0.8))
+    ("-" "_") (do (.preventDefault event) (zoom-by! state 1.25))
+    "0" (do (.preventDefault event) (reset-view! state))
+    "ArrowLeft" (do (.preventDefault event) (swap! state update :theta - 0.12) (render-once! state))
+    "ArrowRight" (do (.preventDefault event) (swap! state update :theta + 0.12) (render-once! state))
+    "ArrowUp" (do (.preventDefault event) (swap! state update :phi #(max 0.15 (- % 0.12))) (render-once! state))
+    "ArrowDown" (do (.preventDefault event) (swap! state update :phi #(min (- js/Math.PI 0.15) (+ % 0.12))) (render-once! state))
+    nil))
 
 (defn- click! [state event]
   (let [down (:pointer-down @state)
@@ -336,12 +397,12 @@
                        #js {:color (Color. (css-var "--color-primary" "#818cf8"))
                             :wireframe true
                             :transparent true
-                            :opacity 0.09
+                            :opacity 0.14
                             :depthWrite false}))
         link-material (LineBasicMaterial.
                        #js {:vertexColors true
                             :transparent true
-                            :opacity 0.55
+                            :opacity 0.68
                             :linewidth 0.5
                             :depthWrite false
                             :blending AdditiveBlending})
@@ -356,6 +417,8 @@
                      :auto-rotate? (not (reduced-motion?))
                      :in-view? true
                      :dragging? false
+                     :pointers {}
+                     :pinch-distance nil
                      :container container
                      :dom dom
                      :config config
@@ -374,6 +437,8 @@
     (set! (.-fog scene) (FogExp2. (Color. background) 0.025))
     (set! (.. dom -style -touchAction) "none")
     (set! (.. dom -style -cursor) "grab")
+    (set! (.-tabIndex dom) 0)
+    (.setAttribute dom "aria-label" "Interactive 3D spherical embedding graph. Drag to orbit, scroll or pinch to zoom, use arrow keys to rotate, plus and minus to zoom, 0 to reset.")
     (.add scene sphere)
     (reset-view! state)
     (let [resize-listener #(resize! state)
@@ -389,6 +454,8 @@
                      :pointerleave #(pointer-leave! state %)
                      :pointerdown #(pointer-down! state %)
                      :pointerup #(pointer-up! state %)
+                     :pointercancel #(pointer-up! state %)
+                     :keydown #(key-down! state %)
                      :wheel #(wheel! state %)
                      :click #(click! state %)}]
       (if resize-observer
@@ -432,6 +499,7 @@
                                        (when-let [indices (.-highlightedPointIndices partial)]
                                          (swap! state assoc :highlighted-indices indices)))
                    :zoomToPointByIndex (fn [idx & _] (focus-node! state idx))
+                   :zoomBy (fn [factor] (zoom-by! state (or factor 1)))
                    :fitView (fn [& _] (reset-view! state))
                    :render (fn [] (start-render! state))
                    :destroy (fn [] (destroy! state))}]

@@ -100,6 +100,8 @@ test("compiled ClojureScript app renders every configured section from generated
   assert.equal(document.querySelectorAll(".timeline-company").length, 8);
   assert.equal(document.querySelectorAll(".cert-card").length, 5);
   assert.equal(document.querySelectorAll(".prog-card").length, 9);
+  assert.equal(document.querySelectorAll(".prog-card .prog-logo svg").length, 9);
+  assert.equal(document.querySelectorAll(".skill-category .skill-logo svg").length, 4);
   assert.equal(document.querySelectorAll(".skill-bar-item").length, 10);
   assert.equal(document.querySelectorAll("#embedding-map").length, 1);
   assert.equal(document.querySelectorAll("#settings-button").length, 1);
@@ -107,8 +109,11 @@ test("compiled ClojureScript app renders every configured section from generated
   assert.ok(document.querySelector(".nav-cta .nav-cta-icon svg"));
   assert.equal(document.querySelectorAll(".nav-cta .nav-cta-label").length, 1);
   assert.equal(document.querySelectorAll(".cosmograph-shell").length, 1);
-  assert.ok(document.querySelector(".cosmograph-three-start"));
-  assert.match(document.querySelector(".cosmograph-meta-note").textContent, /Three\.js fallback/);
+  assert.ok(document.querySelector(".cosmograph-load"));
+  assert.ok(!document.querySelector(".cosmograph-three-start"));
+  assert.ok(document.querySelector(".graph-zoom-controls button[aria-label='Zoom in']"));
+  assert.ok(document.querySelector(".graph-zoom-controls button[aria-label='Zoom out']"));
+  assert.match(document.querySelector(".cosmograph-meta-note").textContent, /Three\.js/);
   const generated = JSON.parse(await readFile(new URL("data/cv.generated.json", root), "utf8"));
   const skillCategories = Object.entries(generated.skillsData);
   assert.equal(document.querySelectorAll("#skills .skills-layout").length, 1);

@@ -1,9 +1,8 @@
 (ns cv.cosmograph
-  "Cosmograph Cosmos spherical graph with an automatic Three.js fallback."
+  "Interactive Three.js spherical embedding graph."
   (:require [reagent.core :as r]
             [re-frame.core :as rf]
             [clojure.string :as str]
-            ["@cosmograph/cosmos" :as cosmos]
             [cv.embedding-three :as three]
             [cv.theme :as theme]
             [cv.ui :as ui]
@@ -42,10 +41,6 @@
   (let [[r g b a] (hex->rgba hex alpha)]
     [(/ r 255) (/ g 255) (/ b 255) a]))
 
-(defn- js-rgba [hex alpha]
-  (let [[r g b a] (rgba-float hex alpha)]
-    #js [r g b a]))
-
 (defn- link-rgb [theme-name]
   (if (theme/dark-theme? theme-name)
     [0.65 0.74 0.94]
@@ -54,7 +49,7 @@
 (defn- link-alpha [visible? similarity theme-name]
   (let [dark? (theme/dark-theme? theme-name)]
     (if visible?
-      (+ (if dark? 0.22 0.20) (* (max 0 (or similarity 0)) (if dark? 0.42 0.38)))
+      (+ (if dark? 0.28 0.24) (* (max 0 (or similarity 0)) (if dark? 0.45 0.42)))
       0.01)))
 
 (defn- base-size [node]
@@ -171,68 +166,27 @@
   (reset! engine {:graph nil :renderer-type nil :nodes [] :index-by-id {}
                   :links [] :last-selected nil :last-theme nil}))
 
-(declare start!)
-
-(defn- handle-start-error! [canvas-el embedding-map callbacks renderer-type error]
+(defn- handle-start-error! [callbacks error]
   (destroy!)
-  (if (= renderer-type :cosmos)
-    (do
-      (js/console.warn "Cosmograph unavailable; switching to Three.js." error)
-      (start! canvas-el embedding-map callbacks :three))
-    (do
-      (js/console.error "Three.js graph initialization failed:" error)
-      ((:on-status! callbacks) :error)
-      (rf/dispatch [::events/map-set-renderer-type nil])
-      (rf/dispatch [::events/map-set-status :error]))))
+  (js/console.error "Three.js graph initialization failed:" error)
+  ((:on-status! callbacks) :error)
+  (rf/dispatch [::events/map-set-renderer-type nil])
+  (rf/dispatch [::events/map-set-status :error]))
 
-(defn- build-config [nodes on-tooltip! colors theme-name]
-  (let [[lr lg lb] (link-rgb theme-name)]
-    #js {:spaceDimensions 3
-         :spaceSize 4096
-         :backgroundColor (css-var "--color-surface-sunken" "#f0f4f9")
-         :pointDefaultColor (js-rgba (:skill colors) 1)
-         :pointDefaultSize 14
-         :pointSizeScale 7.0
-         :pointSphereShading true
-         :pointDepthFade 0.45
-         :pointDefaultStrokeWidth 1.2
-         :scalePointsOnZoom true
-         :renderHoveredPointRing true
-         :hoveredPointCursor "pointer"
-         :linkDefaultColor #js [lr lg lb 0.38]
-         :linkDefaultWidth 1.4
-         :linkOpacity 0.72
-         :curvedLinks false
-         :enableSimulation false
-         :rescalePositions false
-         :simulationGravity 0
-         :simulationRepulsion 0
-         :simulationRepulsionTheta 1.2
-         :simulationLinkSpring 0
-         :simulationLinkDistance 80
-         :simulationFriction 1
-         :enableDrag true
-         :cameraFov 45
-         :cameraRotationInertia true
-         :fitViewOnInit true
-         :fitViewDelay 250
-         :fitViewDuration 500
-         :fitViewPadding 0.22
-         :randomSeed 42
-         :attribution ""
-         :onClick (fn [index _point _event]
-                    (when (and (some? index) (>= index 0))
-                      (rf/dispatch [::events/map-select (:id (get nodes index))])))
-         :onPointMouseOver (fn [index _point event _h _o]
-                             (when (and (some? index) (>= index 0))
-                               (let [node (get nodes index)]
-                                 (rf/dispatch [::events/map-hover (:id node)])
-                                 (on-tooltip! node event))))
-         :onPointMouseOut (fn [_event]
-                            (rf/dispatch [::events/map-hover nil])
-                            (on-tooltip! nil nil))
-         :onBackgroundClick (fn [_event]
-                              (rf/dispatch [::events/map-select nil]))}))
+(defn- build-config [nodes on-tooltip!]
+  #js {:onClick (fn [index _point _event]
+                  (when (and (some? index) (>= index 0))
+                    (rf/dispatch [::events/map-select (:id (get nodes index))])))
+       :onPointMouseOver (fn [index _point event _h _o]
+                           (when (and (some? index) (>= index 0))
+                             (let [node (get nodes index)]
+                               (rf/dispatch [::events/map-hover (:id node)])
+                               (on-tooltip! node event))))
+       :onPointMouseOut (fn [_event]
+                          (rf/dispatch [::events/map-hover nil])
+                          (on-tooltip! nil nil))
+       :onBackgroundClick (fn [_event]
+                            (rf/dispatch [::events/map-select nil]))})
 
 (defn- build-geometry [nodes links*]
   (let [sphere-radius 2000
@@ -249,7 +203,7 @@
       (aset link-array (+ (* idx 2) 1) (or (:target-idx link) 0)))
     {:positions positions :links link-array}))
 
-(defn- start! [canvas-el embedding-map {:keys [on-status! on-tooltip! get-latest] :as callbacks} renderer-type]
+(defn- start! [canvas-el embedding-map {:keys [on-status! on-tooltip! get-latest] :as callbacks}]
   (destroy!)
   (.replaceChildren canvas-el)
   (on-status! :loading)
@@ -267,34 +221,32 @@
           latest-state (or (when get-latest (get-latest)) {})
           theme-name (or (:theme-name latest-state) "gemini")
           map-state (or (:map-state latest-state) {:filter "all" :query "" :show-links true :color-mode :type})
-          config (build-config nodes on-tooltip! (theme-type-colors) theme-name)
-          graph (if (= renderer-type :three)
-                  (three/create-graph canvas-el config)
-                  (cosmos/Graph. canvas-el config))]
+          config (build-config nodes on-tooltip!)
+          graph (three/create-graph canvas-el config)]
       (swap! engine assoc
              :nodes nodes
              :index-by-id index-by-id
              :links links*
              :graph graph
-             :renderer-type renderer-type
+             :renderer-type :three
              :last-theme theme-name)
       (-> (.-ready graph)
           (.then
            (fn []
              (let [{:keys [positions links]} (build-geometry nodes links*)]
-               (.setPointPositions graph positions #js {:dimensions 3 :dontRescale true})
+               (.setPointPositions graph positions)
                (.setLinks graph links)
                (apply-point-style! graph nodes map-state)
                (apply-link-style! graph nodes links* map-state theme-name)
                (.render graph)
                (on-status! :ready)
-               (rf/dispatch [::events/map-set-renderer-type renderer-type])
+               (rf/dispatch [::events/map-set-renderer-type :three])
                (rf/dispatch [::events/map-set-status :ready]))))
           (.catch
            (fn [error]
-             (handle-start-error! canvas-el embedding-map callbacks renderer-type error)))))
+             (handle-start-error! callbacks error)))))
     (catch :default error
-      (handle-start-error! canvas-el embedding-map callbacks renderer-type error))))
+      (handle-start-error! callbacks error))))
 
 (defn- tooltip-view [tooltip]
   (when (:visible? @tooltip)
@@ -324,8 +276,9 @@
                                                :y (max 8 (min (+ (- (.-clientY event) (.-top rect)) 14)
                                                               (- (.-height rect) 90)))}))
                                     (reset! tooltip {:visible? false})))}
-        start-fn (fn [] (start! @canvas-ref embedding-map callbacks :cosmos))
-        three-start-fn (fn [] (start! @canvas-ref embedding-map callbacks :three))]
+        start-fn (fn [] (start! @canvas-ref embedding-map callbacks))
+        zoom-in-fn (fn [] (when-let [g (:graph @engine)] (.zoomBy g 0.78)))
+        zoom-out-fn (fn [] (when-let [g (:graph @engine)] (.zoomBy g 1.28)))]
     (r/create-class
      {:component-did-mount
       (fn []
@@ -349,37 +302,44 @@
       (fn []
         (let [map-state @(rf/subscribe [::subs/map-state])
               theme-name @(rf/subscribe [::subs/theme])
-              renderer-type (:renderer-type map-state)
               nodes (:nodes embedding-map)
-              link-count (count (:links embedding-map))]
+              link-count (count (:links embedding-map))
+              ready? (= @status :ready)]
           (reset! latest {:map-state map-state :theme-name theme-name})
           [:div.cosmograph-visual {:ref (fn [el] (reset! wrap-ref el))}
            [:div.cosmograph-canvas {:ref (fn [el] (reset! canvas-ref el))}]
-           (when (and (= @status :ready) renderer-type)
-             [:button.cosmograph-action.cosmograph-renderer-switch
-              {:type "button"
-               :on-click (if (= renderer-type :three) start-fn three-start-fn)}
-              (if (= renderer-type :three) "Use Cosmograph" "Use Three.js")])
+           [:div.graph-zoom-controls {:role "group" :aria-label "Graph zoom controls"}
+            [:button.graph-zoom-btn
+             {:type "button"
+              :aria-label "Zoom in"
+              :title "Zoom in (+)"
+              :disabled (not ready?)
+              :on-click zoom-in-fn}
+             "+"]
+            [:button.graph-zoom-btn
+             {:type "button"
+              :aria-label "Zoom out"
+              :title "Zoom out (−)"
+              :disabled (not ready?)
+              :on-click zoom-out-fn}
+             "−"]]
            (when (contains? #{:idle :armed :loading :error} @status)
              [:div.cosmograph-canvas-placeholder {:role "status"}
               [:h3 (if (= @status :error)
                      "The 3D graph could not start"
                      "Explore the knowledge graph")]
               [:p (case @status
-                    :error "Cosmograph and Three.js could not initialize WebGL. The searchable node list below is still available."
-                    :loading "Initializing the GPU-accelerated graph engine and checking the Three.js fallback."
-                    (str (count nodes) " nodes and " link-count " semantic links. Drag to orbit in 3D, scroll to zoom, and click a point for details."))]
+                    :error "Three.js could not initialize WebGL. The searchable node list below is still available."
+                    :loading "Initializing the Three.js spherical 3D graph."
+                    (str (count nodes) " nodes and " link-count " semantic links. Drag to orbit in 3D, scroll or pinch to zoom, and click a point for details."))]
               (when (contains? #{:idle :armed :error} @status)
                 [:div.cosmograph-load-actions
                  [:button.btn.btn-primary.cosmograph-load
-                  {:type "button" :on-click (if (= @status :error) three-start-fn start-fn)}
-                  (if (= @status :error) "Try Three.js again" "Load 3D graph")]
-                 [:button.btn.btn-secondary.cosmograph-three-start
-                  {:type "button" :on-click (if (= @status :error) start-fn three-start-fn)}
-                  (if (= @status :error) "Try Cosmograph" "Use Three.js")]])
+                  {:type "button" :on-click start-fn}
+                  (if (= @status :error) "Try again" "Load 3D graph")]])
               [:small (if autoload?
-                        "Cosmograph loads near the viewport · automatic Three.js fallback"
-                        "Choose Cosmograph or Three.js · GPU-accelerated spherical layout")]])
+                        "Three.js loads near the viewport · WebGL spherical layout"
+                        "Three.js · GPU-accelerated spherical 3D layout")]])
            [tooltip-view tooltip]]))})))
 
 (defn- details-view []
@@ -435,21 +395,18 @@
       (ui/section-header view "embedding-map"
                          {:eyebrow "Semantic view"
                           :title "My career in embedding space"
-                          :subtitle "Companies, education, and skills mapped from their meaning onto a 3D sphere—not from a hand-drawn org chart. Drag to orbit the sphere and select a node to learn more."})
+                          :subtitle "Companies, education, and skills mapped from their meaning onto a 3D sphere—not from a hand-drawn org chart. Drag to orbit, zoom in and out, and select a node to learn more."})
       (if-not embedding-map
         [:p.embedding-error "The knowledge graph is temporarily unavailable."]
         [:div.cosmograph-shell
          [:div.cosmograph-meta
           [:div.cosmograph-meta-left
            [:span.cosmograph-cache-badge
-            {:title (str (:modelId embedding-map) " embeddings precomputed · Cosmograph Cosmos with Three.js fallback")}
+            {:title (str (:modelId embedding-map) " embeddings precomputed · Three.js spherical 3D")}
             (str (:model embedding-map) " · " (:dimension embedding-map) "d "
-                 (str/upper-case (str (:dtype embedding-map))) " · GPU-accelerated")]
+                 (str/upper-case (str (:dtype embedding-map))) " · Three.js")]
            [:span.cosmograph-meta-note
-            (case (:renderer-type map-state)
-              :three "Three.js · glowing nodes · spherical 3D"
-              :cosmos "Cosmograph Cosmos · spherical 3D"
-              "Cosmograph + Three.js fallback · spherical 3D")]]
+            "Three.js · glowing nodes · spherical 3D"]]
           [:div.cosmograph-legend
            (for [[t label] [["company" "Companies"] ["education" "Education"] ["skill" "Skills"]]]
              ^{:key t}
@@ -488,8 +445,8 @@
           [sidebar-view embedding-map]]
          [:p.cosmograph-footnote
           (str (:dimension embedding-map) "-dimensional " (:model embedding-map)
-               " vectors → 3-component UMAP projected onto a unit sphere → rendered with Cosmograph Cosmos or Three.js. "
-               "Larger glowing nodes and fine semantic links stay on the spherical surface; drag to orbit, scroll to zoom, click nodes for details. "
+               " vectors → 3-component UMAP centered and projected onto a unit sphere → rendered with Three.js. "
+               "Drag to orbit, scroll / pinch / use + and − buttons to zoom, click nodes for details. "
                "Switch between type-based and spherical (position-hue) coloring in the toolbar.")]])]]))
 
 (viz/register-section! "embedding-map" embedding-map-section)
