@@ -28,7 +28,7 @@ npx shadow-cljs release app      # production bundle -> js/app/main.js (committe
 - `cv.core` boots the app, mounts Reagent, and starts the background animation.
 - `cv.events` / `cv.subs` / `cv.db` hold the re-frame state (data loading, theme, graph selection).
 - `cv.views` / `cv.sections` / `cv.ui` are the Reagent components for each section.
-- `cv.cosmograph` wraps the Cosmograph Cosmos spherical graph with an automatic Three.js fallback.
+- `cv.cosmograph` / `cv.embedding-three` render the interactive Three.js spherical embedding graph (orbit, scroll/pinch/button/keyboard zoom).
 - `cv.background` is the Three.js animated background (floating wireframe geometry + particles).
 - `cv.theme` / `cv.rich-text` / `cv.util` are pure logic, covered by `cljs.test` node tests.
 
@@ -74,16 +74,16 @@ Five visually distinct themes are available from the settings dialog in the navi
 Embedding map
 -------------
 
-The embedding section renders 49 companies, degrees, credentials, and skills as a GPU-accelerated spherical 3D graph using Cosmograph Cosmos with an automatic Three.js fallback. Embeddings are generated offline with `google/embeddinggemma-2` through its ONNX export and Transformers.js:
+The embedding section renders 49 companies, degrees, credentials, and skills as an interactive spherical 3D graph using Three.js with orbit, scroll/pinch/button/keyboard zoom. Embeddings are generated offline with `google/embeddinggemma-2` through its ONNX export and Transformers.js:
 
 - Text-only q4 model with vision and audio encoders disabled.
 - Recommended `task: clustering` instruction prefix.
 - Normalized 256-dimensional Matryoshka embeddings.
 - Symmetric per-vector signed-int8 caching (`scale = maxAbs / 127`, values from `-127` to `127`), followed by dequantization and normalization for cosine similarity.
-- Deterministic three-component UMAP with cosine distance and seeded randomness, normalized onto a unit sphere for the 3D positions.
+- Deterministic three-component UMAP with cosine distance and seeded randomness, centered and normalized onto a unit sphere for the 3D positions.
 - Nearest-neighbor semantic links computed from cosine similarity.
 
-`data/embedding-cache.json` caches vectors by a SHA-256 hash of the model, dimension, quantization, prompt, and source text. `data/embedding-map.json` contains only display nodes, projected positions, links, and metadata, so visitors never download the embedding model. The graph auto-loads when it approaches the viewport. Manual load and renderer-switch controls remain available, including a direct Three.js option.
+`data/embedding-cache.json` caches vectors by a SHA-256 hash of the model, dimension, quantization, prompt, and source text. `data/embedding-map.json` contains only display nodes, projected positions, links, and metadata, so visitors never download the embedding model. The graph auto-loads when it approaches the viewport, with manual load, zoom in/out, and reset controls.
 
 ```bash
 npm run embeddings          # Compute only new or changed texts

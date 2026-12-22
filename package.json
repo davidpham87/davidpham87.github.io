@@ -15,7 +15,6 @@
     "check": "node --check scripts/cv-schema.mjs && node --check scripts/embedding-lib.mjs && node --check scripts/generate-cv.mjs && node --check scripts/generate-embeddings.mjs && npm run test"
   },
   "dependencies": {
-    "@cosmograph/cosmos": "^2.6.1",
     "create-react-class": "^15.7.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

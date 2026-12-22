@@ -5,7 +5,8 @@
             [cv.ui :as ui]
             [cv.util :as util]
             [cv.rich-text :as rt]
-            [cv.illustrations :as illustrations]))
+            [cv.illustrations :as illustrations]
+            [cv.logos :as logos]))
 
 (defn- flip-card! [e]
   (.stopPropagation e)
@@ -183,12 +184,6 @@
            (when (:desc skill)
              (ui/rich :p.skill-bar-desc (str/replace (:desc skill) #"(?i)<br\s*/?>" "\n")))]))]]]])
 
-(def category-icons
-  {"data-analysis" "chart"
-   "software-engineering" "code"
-   "languages" "globe"
-   "personality" "heart"})
-
 (defn- skill-tab-id [k idx]
   (str "skill-tab-" k "-" idx))
 
@@ -221,8 +216,7 @@
         [:article.skill-category.reveal
          [:div.skill-category-header
           [:div {:style {:display "flex" :align-items "center" :gap "var(--space-3)" :margin-bottom "var(--space-2)"}}
-           [:span.about-icon {:style {:width "2.5rem" :height "2.5rem" :margin-bottom "0" :border-radius "var(--radius-lg)"}}
-            (ui/icon (get category-icons k "sparkles"))]
+           (logos/skill-logo k)
            [:h3.skill-category-title (:title category)]]
           (when (:subheader category)
             [:p.skill-category-subtitle (:subheader category)])]
@@ -282,7 +276,9 @@
          ^{:key (:name node)}
          [:article.prog-card.reveal
           [:div.prog-card-header
-           [:h3.prog-name (:name node)]
+           [:div.prog-identity
+            (logos/prog-logo (:name node))
+            [:h3.prog-name (:name node)]]
            (when-let [label (util/xp-label (:xp node))]
              [:span.prog-xp label])]
           (when (:projects node)
@@ -299,18 +295,24 @@
                (let [trimmed (str/trim p)]
                  (when (seq trimmed) ^{:key trimmed} [:span.prog-package trimmed])))])])]]]))
 
+(defn- media-banner [section-name]
+  [:div.card-media-stage
+   (illustrations/svg section-name)
+   [:div.card-media-ring-3d {:aria-hidden "true"}]
+   [:div.card-media-shine {:aria-hidden "true"}]])
+
 (defn- about-card-view [s]
-  [:article.about-card.reveal
+  [:article.about-card.reveal {:data-card (:section s)}
    [:div.about-card-media
-    (illustrations/svg (:section s))]
+    [media-banner (:section s)]]
    [:div.about-card-body
     [:h3.about-card-title (:section s)]
     (ui/rich :p.about-card-desc (:description s))]])
 
 (defn- language-card-view [s]
-  [:article.lang-card.reveal
+  [:article.lang-card.reveal {:data-card (:section s)}
    [:div.lang-card-media
-    (illustrations/svg (:section s))]
+    [media-banner (:section s)]]
    [:div.lang-card-body
     [:h3.lang-name (:section s)]
     (ui/rich :p.lang-level (:description s))]])

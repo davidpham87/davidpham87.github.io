@@ -28,5 +28,5 @@
   (rf/dispatch [::events/load-data])
   (render!)
   ;; Defer the heavy viz module so the first render and data fetch are not
-  ;; competing with the multi-MB three.js/cosmos download.
+  ;; competing with the three.js bundle download.
   (js/setTimeout #(viz/ensure-loaded!) 0))
