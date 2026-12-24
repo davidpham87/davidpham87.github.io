@@ -140,13 +140,13 @@
     "<rect width=\"400\" height=\"200\" fill=\"url(#fr-bg)\"/>"
     "<g class=\"ill-ribbon-a\"><path d=\"M0,0 L146,0 Q112,100 146,200 L0,200 Z\" fill=\"#1e40af\" opacity=\"0.88\"/></g>"
     "<g class=\"ill-ribbon-b\"><path d=\"M254,0 L400,0 L400,200 L254,200 Q288,100 254,0 Z\" fill=\"#be123c\" opacity=\"0.88\"/></g>"
-    "<g transform=\"translate(200 104)\" class=\"ill-tower-3d\">"
+    "<g transform=\"translate(200 104)\"><g class=\"ill-tower-3d\">"
     "<polygon points=\"0,-58 -9,-18 -24,52 24,52 9,-18\" fill=\"url(#fr-gold)\" stroke=\"#1e293b\" stroke-width=\"2\" stroke-linejoin=\"round\"/>"
     "<line x1=\"-15\" y1=\"4\" x2=\"15\" y2=\"4\" stroke=\"#1e293b\" stroke-width=\"2.4\"/>"
     "<line x1=\"-19\" y1=\"28\" x2=\"19\" y2=\"28\" stroke=\"#1e293b\" stroke-width=\"2.4\"/>"
     "<path d=\"M-12,52 Q0,32 12,52\" fill=\"#f8fafc\" stroke=\"#1e293b\" stroke-width=\"2\"/>"
     "<line x1=\"0\" y1=\"-58\" x2=\"0\" y2=\"-72\" stroke=\"#1e293b\" stroke-width=\"2.2\"/>"
-    "<circle cx=\"0\" cy=\"-74\" r=\"4\" fill=\"#fef08a\" class=\"ill-pulse-glow\"/></g>"
+    "<circle cx=\"0\" cy=\"-74\" r=\"4\" fill=\"#fef08a\" class=\"ill-pulse-glow\"/></g></g>"
     "<g class=\"ill-twinkle\">"
     "<circle cx=\"60\" cy=\"42\" r=\"3\" fill=\"#fde047\"/>"
     "<circle cx=\"340\" cy=\"48\" r=\"2.8\" fill=\"#fef08a\"/>"
@@ -176,14 +176,14 @@
     "<rect x=\"0\" y=\"80\" width=\"400\" height=\"40\" fill=\"#f8fafc\" opacity=\"0.3\"/>"
     "<rect x=\"190\" y=\"0\" width=\"20\" height=\"200\" fill=\"#dc2626\" opacity=\"0.78\"/>"
     "<rect x=\"0\" y=\"90\" width=\"400\" height=\"20\" fill=\"#dc2626\" opacity=\"0.78\"/>"
-    "<g transform=\"translate(200 106)\" class=\"ill-tower-3d\">"
+    "<g transform=\"translate(200 106)\"><g class=\"ill-tower-3d\">"
     "<rect x=\"-20\" y=\"-32\" width=\"40\" height=\"86\" fill=\"url(#en-gold)\" stroke=\"#0f172a\" stroke-width=\"2\"/>"
     "<circle cx=\"0\" cy=\"-10\" r=\"15\" fill=\"#fef9c3\" stroke=\"#0f172a\" stroke-width=\"2.2\"/>"
     "<line x1=\"0\" y1=\"-10\" x2=\"0\" y2=\"-21\" stroke=\"#0f172a\" stroke-width=\"2\" stroke-linecap=\"round\" class=\"ill-clock-min\"/>"
     "<line x1=\"0\" y1=\"-10\" x2=\"8\" y2=\"-10\" stroke=\"#b91c1c\" stroke-width=\"2.2\" stroke-linecap=\"round\" class=\"ill-clock-hr\"/>"
     "<circle cx=\"0\" cy=\"-10\" r=\"2\" fill=\"#0f172a\"/>"
     "<polygon points=\"-20,-32 0,-60 20,-32\" fill=\"#334155\" stroke=\"#0f172a\" stroke-width=\"2\"/>"
-    "<line x1=\"0\" y1=\"-60\" x2=\"0\" y2=\"-72\" stroke=\"#fde047\" stroke-width=\"2.5\"/></g></svg>")
+    "<line x1=\"0\" y1=\"-60\" x2=\"0\" y2=\"-72\" stroke=\"#fde047\" stroke-width=\"2.5\"/></g></g></svg>")
 
    "German"
    (str
@@ -197,7 +197,7 @@
     "<rect width=\"400\" height=\"200\" fill=\"url(#de-sky)\"/>"
     "<g class=\"ill-wave-a\"><path d=\"M-40,62 Q60,82 160,62 T360,62 T460,62 L460,132 Q360,152 260,132 T60,132 T-40,132 Z\" fill=\"#dc2626\" opacity=\"0.88\"/></g>"
     "<g class=\"ill-wave-b\"><path d=\"M-40,130 Q60,148 160,130 T360,130 T460,130 L460,210 L-40,210 Z\" fill=\"#f59e0b\" opacity=\"0.92\"/></g>"
-    "<g transform=\"translate(200 108)\" class=\"ill-tower-3d\">"
+    "<g transform=\"translate(200 108)\"><g class=\"ill-tower-3d\">"
     "<rect x=\"-60\" y=\"38\" width=\"120\" height=\"10\" fill=\"#fef3c7\" stroke=\"#0f172a\" stroke-width=\"1.6\"/>"
     "<g fill=\"#fef3c7\" stroke=\"#0f172a\" stroke-width=\"1.6\">"
     "<rect x=\"-52\" y=\"-24\" width=\"11\" height=\"62\"/>"
@@ -212,7 +212,7 @@
     "<polygon points=\"-15,-46 -11,-58 -6,-58 -8,-46\"/>"
     "<polygon points=\"-4,-46 0,-58 4,-58 2,-46\"/>"
     "<polygon points=\"6,-46 11,-58 15,-58 12,-46\"/>"
-    "<circle cx=\"0\" cy=\"-56\" r=\"4\"/></g></g></svg>")
+    "<circle cx=\"0\" cy=\"-56\" r=\"4\"/></g></g></g></svg>")
 
    "Vietnamese"
    (str
@@ -232,9 +232,9 @@
     "<line x1=\"128\" y1=\"98\" x2=\"98\" y2=\"98\"/><line x1=\"272\" y1=\"98\" x2=\"302\" y2=\"98\"/>"
     "<line x1=\"148\" y1=\"48\" x2=\"126\" y2=\"28\"/><line x1=\"252\" y1=\"48\" x2=\"274\" y2=\"28\"/>"
     "<line x1=\"148\" y1=\"148\" x2=\"126\" y2=\"168\"/><line x1=\"252\" y1=\"148\" x2=\"274\" y2=\"168\"/></g>"
-    "<g transform=\"translate(200 98)\" class=\"ill-star-3d\">"
+    "<g transform=\"translate(200 98)\"><g class=\"ill-star-3d\">"
     "<polygon points=\"0,-48 12,-15 47,-15 18,6 29,40 0,19 -29,40 -18,6 -47,-15 -12,-15\" fill=\"url(#vi-gold)\" stroke=\"#ffffff\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>"
-    "<polygon points=\"0,-28 7,-9 28,-9 11,4 17,24 0,11 -17,24 -11,4 -28,-9 -7,-9\" fill=\"#fef9c3\" opacity=\"0.55\"/></g>"
+    "<polygon points=\"0,-28 7,-9 28,-9 11,4 17,24 0,11 -17,24 -11,4 -28,-9 -7,-9\" fill=\"#fef9c3\" opacity=\"0.55\"/></g></g>"
     "<g class=\"ill-petal-sway\">"
     "<path d=\"M24,200 Q26,160 54,142 Q76,166 72,200 Z\" fill=\"#f472b6\" opacity=\"0.85\"/>"
     "<path d=\"M52,200 Q60,154 90,140 Q106,168 98,200 Z\" fill=\"#10b981\" opacity=\"0.78\"/>"
