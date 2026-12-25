@@ -17,9 +17,11 @@ import {
   toMapNode,
 } from "./embedding-lib.mjs";
 
+import { parseEdn, toEdn } from "./edn.mjs";
+
 const root = fileURLToPath(new URL("../", import.meta.url));
-const cachePath = join(root, "data/embedding-cache.json");
-const mapPath = join(root, "data/embedding-map.json");
+const cachePath = join(root, "data/embedding-cache.edn");
+const mapPath = join(root, "data/embedding-map.edn");
 const force = process.argv.includes("--force");
 const batchSize = 4;
 
@@ -28,9 +30,9 @@ function argument(name, fallback) {
   return index >= 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
 }
 
-async function writeJsonAtomic(path, value) {
+async function writeEdnAtomic(path, value) {
   const temporary = `${path}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`);
+  await writeFile(temporary, `${toEdn(value)}\n`);
   await rename(temporary, path);
 }
 
@@ -38,10 +40,10 @@ function freshCache() {
   return {
     version: 2,
     model: MODEL_ID,
-    sourceModel: SOURCE_MODEL_ID,
+    "source-model": SOURCE_MODEL_ID,
     dimension: EMBEDDING_DIMENSION,
     dtype: EMBEDDING_DTYPE,
-    modelDtype: "q4",
+    "model-dtype": "q4",
     quantization: "symmetric-per-vector",
     prompt: CLUSTERING_PREFIX.trim(),
     entries: {},
@@ -50,14 +52,14 @@ function freshCache() {
 
 async function readCache() {
   try {
-    const cache = JSON.parse(await readFile(cachePath, "utf8"));
+    const cache = parseEdn(await readFile(cachePath, "utf8"));
     if (
       cache.version === 2 &&
       cache.model === MODEL_ID &&
-      cache.sourceModel === SOURCE_MODEL_ID &&
+      cache["source-model"] === SOURCE_MODEL_ID &&
       cache.dimension === EMBEDDING_DIMENSION &&
       cache.dtype === EMBEDDING_DTYPE &&
-      cache.modelDtype === "q4" &&
+      cache["model-dtype"] === "q4" &&
       cache.quantization === "symmetric-per-vector" &&
       cache.prompt === CLUSTERING_PREFIX.trim()
     ) {
@@ -111,11 +113,12 @@ function validCacheEntry(entry) {
     entry.text.length > 0;
 }
 
-const configPath = resolve(root, argument("config", "data/cv.config.json"));
-const config = JSON.parse(await readFile(configPath, "utf8"));
+const configPath = resolve(root, argument("config", "data/cv.config.edn"));
+const rawConfig = await readFile(configPath, "utf8");
+const config = configPath.endsWith(".edn") ? parseEdn(rawConfig) : JSON.parse(rawConfig);
 const view = compileCv(config);
 const embeddingConfig = config["cv/embedding"];
-if (embeddingConfig.model !== SOURCE_MODEL_ID || embeddingConfig.onnxModel !== MODEL_ID) {
+if (embeddingConfig.model !== SOURCE_MODEL_ID || embeddingConfig["onnx-model"] !== MODEL_ID) {
   throw new Error("Configured embedding model does not match the generator");
 }
 const entities = buildEmbeddingEntities(view);
@@ -145,34 +148,49 @@ if (missing.length > 0) {
         vector: quantized.vector,
       };
     });
-    await writeJsonAtomic(cachePath, cache);
+    await writeEdnAtomic(cachePath, cache);
     console.log(`Embedded ${Math.min(start + batch.length, missing.length)}/${missing.length}`);
   }
 }
 
 const vectors = entities.map((item) => dequantizeVector(cache.entries[keys.get(item.id)]));
-const { positions, parameters } = projectWithUmap(vectors, embeddingConfig.umap);
+const umapOpts = {
+  nNeighbors: embeddingConfig.umap["n-neighbors"],
+  nEpochs: embeddingConfig.umap["n-epochs"],
+  minDist: embeddingConfig.umap["min-dist"],
+  spread: embeddingConfig.umap.spread,
+  randomState: embeddingConfig.umap["random-state"],
+};
+const { positions, parameters } = projectWithUmap(vectors, umapOpts);
 const map = {
   version: 2,
   model: "EmbeddingGemma 2",
-  modelId: embeddingConfig.model,
-  onnxModelId: embeddingConfig.onnxModel,
+  "model-id": embeddingConfig.model,
+  "onnx-model-id": embeddingConfig["onnx-model"],
   dimension: EMBEDDING_DIMENSION,
   dtype: EMBEDDING_DTYPE,
-  modelDtype: cache.modelDtype,
+  "model-dtype": cache["model-dtype"],
   quantization: cache.quantization,
   prompt: cache.prompt,
   projection: "UMAP (3D, cosine), centered and L2-normalized onto a unit sphere",
-  umap: parameters,
+  umap: {
+    "n-components": parameters.nComponents,
+    "n-neighbors": parameters.nNeighbors,
+    "n-epochs": parameters.nEpochs,
+    "min-dist": parameters.minDist,
+    spread: parameters.spread,
+    metric: parameters.metric,
+    "random-state": parameters.randomState,
+  },
   autoload: embeddingConfig.autoload,
-  cache: "data/embedding-cache.json",
+  cache: "data/embedding-cache.edn",
   nodes: entities.map((item, index) => ({
     ...toMapNode(item, positions[index]),
-    embeddingHash: keys.get(item.id),
+    "embedding-hash": keys.get(item.id),
   })),
   links: buildLinks(entities, vectors),
 };
 
-await writeJsonAtomic(cachePath, cache);
-await writeJsonAtomic(mapPath, map);
-console.log(`Wrote ${map.nodes.length} nodes and ${map.links.length} links to data/embedding-map.json`);
+await writeEdnAtomic(cachePath, cache);
+await writeEdnAtomic(mapPath, map);
+console.log(`Wrote ${map.nodes.length} nodes and ${map.links.length} links to data/embedding-map.edn`);

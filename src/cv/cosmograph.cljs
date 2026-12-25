@@ -351,7 +351,7 @@
         [:p "Click a point in the 3D graph or an item below to see its story and connections."]]
        [:<>
         [:span.cosmograph-detail-type (get type-labels (:type node) (:type node))]
-        [:h3.cosmograph-detail-title (or (:fullName node) (:label node))]
+        [:h3.cosmograph-detail-title (or (:full-name node) (:label node))]
         [:p.cosmograph-detail-group (:group node)]
         [:p.cosmograph-detail-description (:description node)]
         (when-let [url (util/safe-external-url (:url node))]
@@ -402,7 +402,7 @@
          [:div.cosmograph-meta
           [:div.cosmograph-meta-left
            [:span.cosmograph-cache-badge
-            {:title (str (:modelId embedding-map) " embeddings precomputed · Three.js spherical 3D")}
+            {:title (str (:model-id embedding-map) " embeddings precomputed · Three.js spherical 3D")}
             (str (:model embedding-map) " · " (:dimension embedding-map) "d "
                  (str/upper-case (str (:dtype embedding-map))) " · Three.js")]
            [:span.cosmograph-meta-note

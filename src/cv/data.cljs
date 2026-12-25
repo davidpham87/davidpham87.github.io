@@ -1,18 +1,19 @@
-(ns cv.data)
+(ns cv.data
+  (:require [cljs.reader :as reader]))
 
-(defn fetch-json [url]
+(defn fetch-edn [url]
   (-> (js/fetch url)
       (.then (fn [response]
                (if (.-ok response)
-                 (.json response)
+                 (.text response)
                  (throw (js/Error. (str "Failed to load " url))))))
-      (.then (fn [data] (js->clj data :keywordize-keys true)))))
+      (.then reader/read-string)))
 
 (defn load-all!
-  "Fetches the generated CV view and the embedding map.
+  "Fetches the generated CV view and the embedding map as EDN.
    Resolves to a vector [view embedding-map]; embedding-map may be nil."
   []
   (js/Promise.all
-   #js [(fetch-json "data/cv.generated.json")
-        (-> (fetch-json "data/embedding-map.json")
+   #js [(fetch-edn "data/cv.generated.edn")
+        (-> (fetch-edn "data/embedding-map.edn")
             (.catch (fn [_] nil)))]))

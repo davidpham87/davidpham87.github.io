@@ -37,7 +37,7 @@
       (is (util/node-matches? {:type "company" :label "Zürcherkantonalbank"} "all" "zurcher"))))
   (testing "ZKB fixture (ported from node test suite)"
     (let [node {:label "ZKB"
-                :fullName "Zürcherkantonalbank"
+                :full-name "Zürcherkantonalbank"
                 :type "company"
                 :group "Professional experience"
                 :description "Senior Risk Engineer in Market Risk"}]

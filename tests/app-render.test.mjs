@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { parseEdn } from "../scripts/edn.mjs";
 import { JSDOM } from "jsdom";
 
 const root = new URL("../", import.meta.url);
@@ -93,7 +94,7 @@ test("compiled ClojureScript app renders every configured section from generated
   const { window, requests, errors } = await bootApp();
   const { document } = window;
 
-  assert.deepEqual(requests.sort(), ["data/cv.generated.json", "data/embedding-map.json"]);
+  assert.deepEqual(requests.sort(), ["data/cv.generated.edn", "data/embedding-map.edn"]);
   assert.equal(document.querySelectorAll(".flip-card-front .company-logo-image").length, 8);
   assert.equal(document.querySelectorAll(".flip-card-back .company-logo-image").length, 8);
   assert.equal(document.querySelectorAll(".edu-banner-image").length, 3);
@@ -114,8 +115,8 @@ test("compiled ClojureScript app renders every configured section from generated
   assert.ok(document.querySelector(".graph-zoom-controls button[aria-label='Zoom in']"));
   assert.ok(document.querySelector(".graph-zoom-controls button[aria-label='Zoom out']"));
   assert.match(document.querySelector(".cosmograph-meta-note").textContent, /Three\.js/);
-  const generated = JSON.parse(await readFile(new URL("data/cv.generated.json", root), "utf8"));
-  const skillCategories = Object.entries(generated.skillsData);
+  const generated = parseEdn(await readFile(new URL("data/cv.generated.edn", root), "utf8"));
+  const skillCategories = Object.entries(generated["skills-data"]);
   assert.equal(document.querySelectorAll("#skills .skills-layout").length, 1);
   assert.equal(document.querySelectorAll("#skills-carousel .skill-category").length, skillCategories.length);
   for (const [key, category] of skillCategories) {
@@ -133,13 +134,13 @@ test("compiled ClojureScript app renders every configured section from generated
   }
   assert.equal(document.querySelectorAll("#about .carousel").length, 2);
   assert.equal(document.querySelectorAll("#about .about-grid, #about .lang-grid").length, 0);
-  assert.equal(document.querySelectorAll("#about-carousel .about-card").length, generated.skillsData.personality.sections.length);
-  assert.equal(document.querySelectorAll("#languages-carousel .lang-card").length, generated.skillsData.languages.sections.length);
+  assert.equal(document.querySelectorAll("#about-carousel .about-card").length, generated["skills-data"].personality.sections.length);
+  assert.equal(document.querySelectorAll("#languages-carousel .lang-card").length, generated["skills-data"].languages.sections.length);
   assert.equal(document.querySelectorAll(".carousel-track .carousel-nav").length, 0);
   for (const track of document.querySelectorAll(".carousel-track")) {
     assert.ok(track.nextElementSibling.classList.contains("carousel-controls"));
   }
-  const expectedDetails = generated.workDesc.reduce((n, w) => n + ((w["html-text"] || []).length), 0);
+  const expectedDetails = generated["work-desc"].reduce((n, w) => n + ((w["html-text"] || []).length), 0);
   assert.ok(expectedDetails > 0, "generated data contains work descriptions");
   assert.equal(document.querySelectorAll(".timeline-details li").length, expectedDetails);
   assert.equal(document.querySelectorAll(".flip-card").length, 8);

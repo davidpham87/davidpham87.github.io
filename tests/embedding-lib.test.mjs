@@ -14,13 +14,14 @@ import {
   buildLinks,
 } from "../scripts/embedding-lib.mjs";
 import { compileCv, buildEmbeddingEntities } from "../scripts/cv-schema.mjs";
+import { parseEdn } from "../scripts/edn.mjs";
 
 const root = new URL("../", import.meta.url);
-async function json(path) {
-  return JSON.parse(await readFile(new URL(path, root), "utf8"));
+async function edn(path) {
+  return parseEdn(await readFile(new URL(path, root), "utf8"));
 }
 
-const config = await json("data/cv.config.json");
+const config = await edn("data/cv.config.edn");
 const entities = buildEmbeddingEntities(compileCv(config));
 
 function fixtureVectors(count = 12, dimension = 24) {
@@ -110,4 +111,3 @@ test("semantic links are unique and reference valid entities", () => {
     assert.ok(link.similarity >= -1 && link.similarity <= 1);
   }
 });
-

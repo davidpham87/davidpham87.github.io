@@ -36,7 +36,7 @@
     (and type-match
          (or (str/blank? normalized)
              (some #(str/includes? (normalize-search %) normalized)
-                   (filter some? [(:label node) (:fullName node)
+                   (filter some? [(:label node) (:full-name node)
                                   (:group node) (:description node)]))))))
 
 (defn safe-external-url [value]

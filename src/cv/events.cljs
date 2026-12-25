@@ -56,7 +56,7 @@
                                    {:map (assoc (:map db) :status :armed)}))
                       ::set-title (str (get-in view [:person :name])
                                        " — "
-                                       (get-in view [:person :jobTitle]))})))
+                                       (get-in view [:person :job-title]))})))
 
 (rf/reg-event-db ::data-failed
                  (fn [db _] (assoc db :load-error? true)))

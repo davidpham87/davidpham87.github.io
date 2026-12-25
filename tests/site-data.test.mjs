@@ -3,10 +3,14 @@ import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import { compileCv, toJsonLd, validateConfig, buildEmbeddingEntities } from "../scripts/cv-schema.mjs";
 import { dequantizeVector, embeddingHash, projectWithUmap } from "../scripts/embedding-lib.mjs";
+import { parseEdn } from "../scripts/edn.mjs";
 
 const root = new URL("../", import.meta.url);
 async function json(path) {
   return JSON.parse(await readFile(new URL(path, root), "utf8"));
+}
+async function edn(path) {
+  return parseEdn(await readFile(new URL(path, root), "utf8"));
 }
 async function exists(path) {
   try {
@@ -17,11 +21,11 @@ async function exists(path) {
   }
 }
 
-const config = await json("data/cv.config.json");
-const generated = await json("data/cv.generated.json");
+const config = await edn("data/cv.config.edn");
+const generated = await edn("data/cv.generated.edn");
 const jsonld = await json("data/cv.jsonld");
-const map = await json("data/embedding-map.json");
-const cache = await json("data/embedding-cache.json");
+const map = await edn("data/embedding-map.edn");
+const cache = await edn("data/embedding-cache.edn");
 
 test("config is valid, namespaced, and uses stable organization references", () => {
   assert.equal(validateConfig(config), true);
@@ -38,15 +42,15 @@ test("config is valid, namespaced, and uses stable organization references", () 
   assert.throws(() => validateConfig(invalid), /unknown organization reference/);
 });
 
-test("checked-in site view and Schema.org output are generated from the config", () => {
+test("checked-in site view and Schema.org output are generated from the EDN config", () => {
   assert.deepEqual(generated, compileCv(config));
   assert.deepEqual(jsonld, toJsonLd(config));
-  assert.equal(generated.workXp.length, 8);
-  assert.equal(generated.formalEdu.length, 3);
-  assert.equal(generated.continuingEdu.length, 5);
-  assert.equal(generated.progSkills.nodes.length, 9);
-  assert.equal(generated.hardSkills.length, 10);
-  assert.deepEqual(generated.sectionOrder, config["cv/section-order"]);
+  assert.equal(generated["work-xp"].length, 8);
+  assert.equal(generated["formal-edu"].length, 3);
+  assert.equal(generated["continuing-edu"].length, 5);
+  assert.equal(generated["prog-skills"].nodes.length, 9);
+  assert.equal(generated["hard-skills"].length, 10);
+  assert.deepEqual(generated["section-order"], config["cv/section-order"]);
   assert.equal(buildEmbeddingEntities(generated).length, 49);
 });
 
@@ -70,41 +74,42 @@ test("Schema.org output follows the easy-Cv Person relationships and string skil
   }
 });
 
-test("map and cache contain complete 256-dimensional signed-int8 EmbeddingGemma 2 data", () => {
+test("map and cache contain complete 256-dimensional signed-int8 EmbeddingGemma 2 EDN data", () => {
   assert.equal(map.version, 2);
   assert.equal(cache.version, 2);
-  assert.equal(map.modelId, "google/embeddinggemma-2");
-  assert.equal(map.onnxModelId, "onnx-community/embeddinggemma-2-ONNX");
+  assert.equal(map["model-id"], "google/embeddinggemma-2");
+  assert.equal(map["onnx-model-id"], "onnx-community/embeddinggemma-2-ONNX");
   assert.equal(map.dimension, 256);
   assert.equal(cache.dimension, 256);
   assert.equal(map.dtype, "int8");
   assert.equal(cache.dtype, "int8");
   assert.equal(cache.quantization, "symmetric-per-vector");
-  assert.equal(cache.modelDtype, "q4");
+  assert.equal(cache["model-dtype"], "q4");
+  assert.equal(map.cache, "data/embedding-cache.edn");
   assert.match(map.projection, /UMAP \(3D, cosine\)/);
-  assert.equal(map.umap.nComponents, 3);
+  assert.equal(map.umap["n-components"], 3);
   assert.equal(map.umap.metric, "cosine");
-  assert.equal(map.umap.randomState, 42);
+  assert.equal(map.umap["random-state"], 42);
   assert.equal(map.autoload, true);
   assert.equal(map.nodes.length, 49);
   assert.equal(map.nodes.filter((node) => node.type === "company").length, 8);
   assert.equal(map.nodes.filter((node) => node.type === "education").length, 8);
   assert.equal(map.nodes.filter((node) => node.type === "skill").length, 33);
   assert.equal(new Set(map.nodes.map((node) => node.id)).size, map.nodes.length);
-  assert.equal(Object.keys(cache.entries).length, new Set(map.nodes.map((node) => node.embeddingHash)).size);
+  assert.equal(Object.keys(cache.entries).length, new Set(map.nodes.map((node) => node["embedding-hash"])).size);
 
   for (const node of map.nodes) {
     assert.equal(node.position.length, 3, node.id);
     assert.ok(node.position.every(Number.isFinite), node.id);
     assert.ok(Math.abs(Math.hypot(...node.position) - 1) < 0.00001, node.id);
-    assert.match(node.embeddingHash, /^[a-f0-9]{64}$/);
-    const cached = cache.entries[node.embeddingHash];
+    assert.match(node["embedding-hash"], /^[a-f0-9]{64}$/);
+    const cached = cache.entries[node["embedding-hash"]];
     assert.ok(cached, `Missing cache entry for ${node.id}`);
     assert.equal(cached.vector.length, 256, node.id);
     assert.ok(cached.vector.every((value) => Number.isInteger(value) && value >= -127 && value <= 127), node.id);
     assert.ok(Number.isFinite(cached.scale) && cached.scale > 0, node.id);
     assert.ok(cached.text.length > 0, node.id);
-    assert.equal(node.embeddingHash, embeddingHash(cached.text), node.id);
+    assert.equal(node["embedding-hash"], embeddingHash(cached.text), node.id);
     const restored = dequantizeVector(cached);
     assert.ok(Math.abs(Math.hypot(...restored) - 1) < 1e-12, node.id);
   }
@@ -121,9 +126,16 @@ test("map and cache contain complete 256-dimensional signed-int8 EmbeddingGemma 
   }
 });
 
-test("checked-in UMAP positions reproduce deterministically from the int8 cache", () => {
-  const vectors = map.nodes.map((node) => dequantizeVector(cache.entries[node.embeddingHash]));
-  const { positions } = projectWithUmap(vectors, map.umap);
+test("checked-in UMAP positions reproduce deterministically from the int8 EDN cache", () => {
+  const vectors = map.nodes.map((node) => dequantizeVector(cache.entries[node["embedding-hash"]]));
+  const umapOpts = {
+    nNeighbors: map.umap["n-neighbors"],
+    nEpochs: map.umap["n-epochs"],
+    minDist: map.umap["min-dist"],
+    spread: map.umap.spread,
+    randomState: map.umap["random-state"],
+  };
+  const { positions } = projectWithUmap(vectors, umapOpts);
   const rounded = positions.map((position) => position.map((value) => Number(value.toFixed(6))));
   assert.deepEqual(rounded, map.nodes.map((node) => node.position));
   const mean = [0, 1, 2].map((axis) =>
@@ -139,7 +151,7 @@ test("all job logos and education banners exist locally", async () => {
     assert.ok(await exists(meta.logo), meta.logo);
   }
   assert.equal(Object.keys(generated.companies).length, 8);
-  for (const item of generated.formalEdu) {
+  for (const item of generated["formal-edu"]) {
     assert.ok(item.media, `${item.name} must have a full-banner image`);
     assert.ok(await exists(item.media), item.media);
   }
@@ -173,10 +185,11 @@ test("HTML defaults to Gemini, initializes saved themes early, and uses local as
   }
 });
 
-test("ClojureScript sources fetch generated data and legacy inputs stay removed", async () => {
+test("ClojureScript sources fetch generated EDN data and legacy JSON inputs stay removed", async () => {
   const source = await readFile(new URL("src/cv/data.cljs", root), "utf8");
-  assert.match(source, /data\/cv\.generated\.json/);
-  assert.match(source, /data\/embedding-map\.json/);
+  assert.match(source, /data\/cv\.generated\.edn/);
+  assert.match(source, /data\/embedding-map\.edn/);
+  assert.doesNotMatch(source, /data\/cv\.generated\.json|data\/embedding-map\.json/);
   assert.doesNotMatch(source, /data\/work_xp|data\/work_desc|data\/formal_education|data\/continuing_education|data\/hard_skills|data\/programming_skills|data\/skills\.json|data\/companies\.json/);
   for (const path of [
     "data/work_xp.csv",
@@ -187,7 +200,11 @@ test("ClojureScript sources fetch generated data and legacy inputs stay removed"
     "data/programming_skills.json",
     "data/hard_skills.csv",
     "data/companies.json",
+    "data/cv.config.json",
+    "data/cv.generated.json",
+    "data/embedding-map.json",
+    "data/embedding-cache.json",
   ]) {
-    assert.equal(await exists(path), false, `${path} should be migrated into cv.config.json`);
+    assert.equal(await exists(path), false, `${path} should be migrated to EDN`);
   }
 });

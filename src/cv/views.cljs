@@ -14,18 +14,22 @@
 (defn nav-view [view]
   (let [person (:person view)
         sections-map (:sections view)
-        nav-items (->> (:sectionOrder view)
-                       (map (fn [id] {:id id :meta (get sections-map (keyword id))}))
-                       (filter (fn [{:keys [meta]}] (and meta (:navLabel meta)))))]
+        nav-items (->> (:section-order view)
+                       (map (fn [id]
+                              {:id id
+                               :meta (get sections-map (keyword id))}))
+                       (filter (fn [{:keys [meta]}]
+                                 (and meta (:nav-label meta)))))]
     [:nav.nav {:aria-label "Primary"}
      [:div.container
       [:div.nav-inner
        [:a.nav-brand {:href "#top"}
-        (:firstName person) [:span "."] (:lastName person)]
+        (:first-name person) [:span "."] (:last-name person)]
        [:ul.nav-links
         (for [item nav-items]
           ^{:key (:id item)}
-          [:li [:a.nav-link {:href (str "#" (:id item))} (get-in item [:meta :navLabel])]])]
+          [:li [:a.nav-link {:href (str "#" (:id item))}
+                (get-in item [:meta :nav-label])]])]
        [:div.nav-actions
         [:button#settings-button.nav-settings
          {:type "button"
@@ -46,22 +50,25 @@
      [:div.container
       [:div.hero-grid
        [:div.hero-content
-        [:div.hero-greeting (or (:greeting config) "Open to new opportunities")]
-        [:h1.hero-name (:firstName person) " " [:span.accent (:lastName person)]]
-        [:p.hero-title (or (:title config) (:jobTitle person))]
+        [:div.hero-greeting
+         (or (:greeting config) "Open to new opportunities")]
+        [:h1.hero-name
+         (:first-name person) " " [:span.accent (:last-name person)]]
+        [:p.hero-title (or (:title config) (:job-title person))]
         [:p.hero-bio (:summary person)]
         [:div.hero-actions
          [:a.btn.btn-primary {:href "#contact"}
-          (ui/icon "mail") [:span (or (:primaryCta config) "Get in touch")]]
+          (ui/icon "mail") [:span (or (:primary-cta config) "Get in touch")]]
          [:a.btn.btn-secondary {:href "#experience"}
-          [:span (or (:secondaryCta config) "View experience")] (ui/icon "arrowRight")]]
+          [:span (or (:secondary-cta config) "View experience")]
+          (ui/icon "arrowRight")]]
         (ui/social-links (:links person) "hero-social")]
        [:div.hero-photo-wrapper
         [:img.hero-photo {:src (or (:photo config) "images/photo_casual.jpg")
                           :alt (:name person) :width 256 :height 256
                           :fetchPriority "high"}]
         [:div.hero-photo-badge
-         [:span.dot] [:span (or (:photoBadge config) (:location person))]]]]]]))
+         [:span.dot] [:span (or (:photo-badge config) (:location person))]]]]]]))
 
 (defn footer-view [view]
   [:footer.footer
@@ -196,7 +203,7 @@
            [nav-view view]
            [:main#main-content {:tabIndex -1}
             [hero-view view]
-            (for [section-id (:sectionOrder view)]
+            (for [section-id (:section-order view)]
               ^{:key section-id} [section-view view section-id])]
            [footer-view view]
            [settings-dialog]])))}))

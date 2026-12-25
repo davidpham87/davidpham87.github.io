@@ -12,7 +12,7 @@
     "cljs:test": "shadow-cljs compile node-tests && node target/node-tests.cjs",
     "build": "npm run generate && npm run cljs:release",
     "test": "npm run cljs:test && npm run cljs:release && node --test tests/*.test.mjs",
-    "check": "node --check scripts/cv-schema.mjs && node --check scripts/embedding-lib.mjs && node --check scripts/generate-cv.mjs && node --check scripts/generate-embeddings.mjs && npm run test"
+    "check": "node --check scripts/edn.mjs && node --check scripts/text-utils.mjs && node --check scripts/cv-schema.mjs && node --check scripts/embedding-lib.mjs && node --check scripts/generate-cv.mjs && node --check scripts/generate-embeddings.mjs && npm run test"
   },
   "dependencies": {
     "create-react-class": "^15.7.0",

@@ -28,8 +28,8 @@
 
 (defn- timeline-item-view [idx job desc-map companies]
   (let [company-name (:company job)
-        meta (get companies (keyword company-name))
-        short-name (or (:shortName meta) company-name)
+        meta (get companies company-name)
+        short-name (or (:short-name meta) company-name)
         logo (:logo meta)
         details (:html-text (get desc-map company-name))
         skills (some-> (:gain-skills job) (str/split #","))
@@ -76,7 +76,7 @@
            (for [d details]
              ^{:key d} (ui/rich :li d))])]]]]))
 (defn experience-view [view]
-  (let [desc-map (util/index-by :company (:workDesc view))
+  (let [desc-map (util/index-by :company (:work-desc view))
         companies (:companies view)]
     [:section#experience.section
      [:div.container
@@ -88,7 +88,7 @@
        (doall
         (map-indexed
          (fn [idx job] (timeline-item-view idx job desc-map companies))
-         (:workXp view)))]]]))
+         (:work-xp view)))]]]))
 
 (defn- edu-card-view [edu]
   [:article.edu-card.reveal
@@ -123,7 +123,7 @@
           ^{:key g} [:li.edu-grades-item g])]])]])
 
 (defn education-view [view]
-  (let [edu-items (:formalEdu view)]
+  (let [edu-items (:formal-edu view)]
     [:section#education.section
      {:style {:background "var(--color-surface-sunken)"}}
      [:div.container
@@ -144,7 +144,7 @@
                         :title "Certifications & Courses"
                         :subtitle "Always sharpening the toolkit — verified credentials in machine learning, finance, and data science."})
     [:div.cert-grid
-     (for [cert (:continuingEdu view)]
+     (for [cert (:continuing-edu view)]
        ^{:key (:key cert)}
        [:article.cert-card.reveal
         [:div.cert-header
@@ -172,7 +172,7 @@
                         :subtitle "A honest self-assessment of where I deliver the most value."})
     [:div.card.reveal {:style {:max-width "48rem" :margin "0 auto"}}
      [:div.skill-bars
-      (for [skill (:hardSkills view)]
+      (for [skill (:hard-skills view)]
         (let [level (or (:level skill) 0)]
           ^{:key (:subject skill)}
           [:div.skill-bar-item
@@ -267,7 +267,7 @@
          (map-indexed #(skill-tab-panel k %1 selected %2) tabs)]))))
 
 (defn skills-view [view]
-  (let [skills-data (:skillsData view)
+  (let [skills-data (:skills-data view)
         categories (vec skills-data)]
     [:section#skills.section
      [:div.container
@@ -282,7 +282,7 @@
                      :item-fn (fn [entry _idx] [skill-category-card entry])}]]]]))
 
 (defn programming-view [view]
-  (let [nodes (util/sort-by-xp-desc (get-in view [:progSkills :nodes]))]
+  (let [nodes (util/sort-by-xp-desc (get-in view [:prog-skills :nodes]))]
     [:section#programming.section-sm
      {:style {:background "var(--color-surface-sunken)"}}
      [:div.container
@@ -305,8 +305,8 @@
           (when (:level node)
             (ui/html :p.prog-detail
                      (str "<strong>Level:</strong> " (rt/escape-html (:level node))
-                          (when (:levelUrl node)
-                            (str " <a href=\"" (rt/escape-html (:levelUrl node))
+                          (when (:level-url node)
+                            (str " <a href=\"" (rt/escape-html (:level-url node))
                                  "\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--color-primary);font-weight:500;\">Reference</a>")))))
           (when (:packages node)
             [:div.prog-packages
@@ -337,7 +337,7 @@
     (ui/rich :p.lang-level (:description s))]])
 
 (defn about-view [view]
-  (let [skills-data (:skillsData view)
+  (let [skills-data (:skills-data view)
         personality (:personality skills-data)
         languages (:languages skills-data)]
     [:section#about.section

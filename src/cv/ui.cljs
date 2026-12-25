@@ -31,18 +31,27 @@
      [:h2.section-title (:title content)]
      (when (:subtitle content) [:p.section-subtitle (:subtitle content)])]))
 
+(defn- normalize-link
+  "Normalize a URL string or link map to {:url :label :icon}."
+  [link]
+  (if (string? link)
+    {:url link :label link :icon "globe"}
+    link))
+
 (defn social-links
   [links class-name]
   [:div {:class class-name}
-   (for [link links]
-     ^{:key (:url link)}
+   (for [raw links
+         :let [{:keys [url label icon-name]} (let [n (normalize-link raw)]
+                                               (assoc n :icon-name (or (:icon n) "globe")))]]
+     ^{:key url}
      [:a.social-link
-      {:href (:url link)
-       :aria-label (:label link)
-       :title (:label link)
-       :target (when (and (:url link) (re-find #"^http" (:url link))) "_blank")
-       :rel (when (and (:url link) (re-find #"^http" (:url link))) "noopener noreferrer")}
-      (icon (or (:icon link) "globe"))])])
+      {:href url
+       :aria-label label
+       :title label
+       :target (when (and url (re-find #"^http" url)) "_blank")
+       :rel (when (and url (re-find #"^http" url)) "noopener noreferrer")}
+      (icon icon-name)])])
 
 (defn- carousel-step [track-el]
   (max 1 (.-clientWidth track-el)))

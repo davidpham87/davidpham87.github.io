@@ -1,30 +1,12 @@
 import { createHash } from "node:crypto";
 import { UMAP } from "umap-js";
+export { stripMarkup, slugify } from "./text-utils.mjs";
 
 export const MODEL_ID = "onnx-community/embeddinggemma-2-ONNX";
 export const SOURCE_MODEL_ID = "google/embeddinggemma-2";
 export const EMBEDDING_DIMENSION = 256;
 export const EMBEDDING_DTYPE = "int8";
 export const CLUSTERING_PREFIX = "task: clustering | query: ";
-
-export function stripMarkup(value) {
-  return String(value || "")
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/<br\s*\/?>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/[*_`]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-export function slugify(value) {
-  return String(value)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 export function embeddingHash(text, model = MODEL_ID, dimension = EMBEDDING_DIMENSION) {
   return createHash("sha256")
