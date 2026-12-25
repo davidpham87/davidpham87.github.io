@@ -122,8 +122,10 @@ test("compiled ClojureScript app renders every configured section from generated
     const firstTab = document.getElementById(`skill-tab-${key}-0`);
     assert.ok(firstTab, `Missing first tab for ${key}`);
     const card = firstTab.closest(".skill-category");
-    assert.equal(card.querySelectorAll('[role="tab"]').length, category.sections.length);
-    assert.equal(card.querySelectorAll('[role="tabpanel"]').length, category.sections.length);
+    const expectedTabs = category.sections.length + (category.subheader ? 1 : 0);
+    assert.equal(card.querySelector(".skill-category-header .skill-category-subtitle"), null);
+    assert.equal(card.querySelectorAll('[role="tab"]').length, expectedTabs);
+    assert.equal(card.querySelectorAll('[role="tabpanel"]').length, expectedTabs);
     assert.equal(card.querySelectorAll('[role="tab"][aria-selected="true"]').length, 1);
     const visiblePanels = card.querySelectorAll('[role="tabpanel"]:not([hidden])');
     assert.equal(visiblePanels.length, 1);
@@ -185,11 +187,15 @@ test("skill tabs switch complete panels and support keyboard navigation", async 
   const firstTab = document.getElementById("skill-tab-data-analysis-0");
   const secondTab = document.getElementById("skill-tab-data-analysis-1");
   const thirdTab = document.getElementById("skill-tab-data-analysis-2");
+  const whyTab = document.getElementById("skill-tab-data-analysis-3");
   const firstPanel = document.getElementById("skill-panel-data-analysis-0");
   const secondPanel = document.getElementById("skill-panel-data-analysis-1");
   const thirdPanel = document.getElementById("skill-panel-data-analysis-2");
+  const whyPanel = document.getElementById("skill-panel-data-analysis-3");
 
   assert.equal(firstTab.getAttribute("aria-selected"), "true");
+  assert.equal(thirdTab.textContent, "ML");
+  assert.equal(whyTab.textContent, "Why?");
   assert.equal(firstPanel.hidden, false);
   assert.equal(secondPanel.hidden, true);
 
@@ -212,6 +218,18 @@ test("skill tabs switch complete panels and support keyboard navigation", async 
   assert.equal(document.activeElement.id, thirdTab.id);
   assert.ok(thirdPanel.textContent.includes("Google TPUs"));
   assert.ok(thirdPanel.textContent.includes("cloud storage and computing"));
+
+  thirdTab.dispatchEvent(new window.KeyboardEvent("keydown", {
+    key: "ArrowRight",
+    bubbles: true,
+    cancelable: true,
+  }));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(whyTab.getAttribute("aria-selected"), "true");
+  assert.equal(thirdPanel.hidden, true);
+  assert.equal(whyPanel.hidden, false);
+  assert.equal(document.activeElement.id, whyTab.id);
+  assert.ok(whyPanel.textContent.includes("creativity, ideas and theory"));
   assert.deepEqual(errors, []);
   window.close();
 });

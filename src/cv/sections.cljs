@@ -190,62 +190,81 @@
 (defn- skill-panel-id [k idx]
   (str "skill-panel-" k "-" idx))
 
+(defn- skill-tab-label [label]
+  (if (= label "Machine Learning") "ML" label))
+
+(defn- skill-card-tabs [category]
+  (let [base (mapv (fn [s]
+                     {:label (skill-tab-label (:section s))
+                      :text (:description s)
+                      :why? false})
+                   (:sections category))
+        subheader (:subheader category)]
+    (if (seq subheader)
+      (conj base {:label "Why?" :text subheader :why? true})
+      base)))
+
+(defn- next-tab-index [key-name current tab-count]
+  (let [last-idx (dec tab-count)]
+    (case key-name
+      "ArrowRight" (if (= current last-idx) 0 (inc current))
+      "ArrowLeft" (if (zero? current) last-idx (dec current))
+      "Home" 0
+      "End" last-idx
+      nil)))
+
+(defn- skill-tab-button [k idx selected tab active-tab]
+  ^{:key (:label tab)}
+  [:button.skill-tab
+   {:type "button"
+    :id (skill-tab-id k idx)
+    :role "tab"
+    :aria-selected (str (= idx selected))
+    :aria-controls (skill-panel-id k idx)
+    :tabIndex (if (= idx selected) 0 -1)
+    :class (when (= idx selected) "is-active")
+    :on-click #(reset! active-tab idx)}
+   (:label tab)])
+
+(defn- skill-tab-panel [k idx selected tab]
+  ^{:key (:label tab)}
+  [:div.skill-tab-panel
+   {:id (skill-panel-id k idx)
+    :role "tabpanel"
+    :aria-labelledby (skill-tab-id k idx)
+    :hidden (not= idx selected)
+    :tabIndex 0}
+   (if (:why? tab)
+     [:p.skill-category-subtitle (:text tab)]
+     (ui/rich :p.skill-item-desc (:text tab)))])
+
 (defn- skill-category-card [category-entry]
   (let [[key category] category-entry
         k (name key)
-        sections (vec (:sections category))
+        tabs (skill-card-tabs category)
         active-tab (r/atom 0)
         select-tab! (fn [idx]
                       (reset! active-tab idx)
-                      (when-let [tab (js/document.getElementById (skill-tab-id k idx))]
-                        (.focus tab)))
-        on-tab-key-down (fn [event]
-                          (let [last-idx (dec (count sections))
-                                current @active-tab
-                                next-idx (case (.-key event)
-                                           "ArrowRight" (if (= current last-idx) 0 (inc current))
-                                           "ArrowLeft" (if (zero? current) last-idx (dec current))
-                                           "Home" 0
-                                           "End" last-idx
-                                           nil)]
-                            (when (some? next-idx)
-                              (.preventDefault event)
-                              (select-tab! next-idx))))]
+                      (when-let [el (js/document.getElementById (skill-tab-id k idx))]
+                        (.focus el)))
+        on-key (fn [e]
+                 (when-let [idx (next-tab-index (.-key e) @active-tab (count tabs))]
+                   (.preventDefault e)
+                   (select-tab! idx)))]
     (fn []
-      (let [selected (max 0 (min @active-tab (dec (count sections))))]
+      (let [selected (max 0 (min @active-tab (dec (count tabs))))]
         [:article.skill-category.reveal
          [:div.skill-category-header
-          [:div {:style {:display "flex" :align-items "center" :gap "var(--space-3)" :margin-bottom "var(--space-2)"}}
+          [:div {:style {:display "flex" :align-items "center" :gap "var(--space-3)"}}
            (logos/skill-logo k)
-           [:h3.skill-category-title (:title category)]]
-          (when (:subheader category)
-            [:p.skill-category-subtitle (:subheader category)])]
-         (when (seq sections)
+           [:h3.skill-category-title (:title category)]]]
+         (when (seq tabs)
            [:div.skill-tabs
             {:role "tablist"
              :aria-label (str (:title category) " topics")
-             :on-key-down on-tab-key-down}
-            (for [[idx s] (map-indexed vector sections)]
-              ^{:key (:section s)}
-              [:button.skill-tab
-               {:type "button"
-                :id (skill-tab-id k idx)
-                :role "tab"
-                :aria-selected (str (= idx selected))
-                :aria-controls (skill-panel-id k idx)
-                :tabIndex (if (= idx selected) 0 -1)
-                :class (when (= idx selected) "is-active")
-                :on-click #(reset! active-tab idx)}
-               (:section s)])])
-         (for [[idx s] (map-indexed vector sections)]
-           ^{:key (:section s)}
-           [:div.skill-tab-panel
-            {:id (skill-panel-id k idx)
-             :role "tabpanel"
-             :aria-labelledby (skill-tab-id k idx)
-             :hidden (not= idx selected)
-             :tabIndex 0}
-            (ui/rich :p.skill-item-desc (:description s))])]))))
+             :on-key-down on-key}
+            (map-indexed #(skill-tab-button k %1 selected %2 active-tab) tabs)])
+         (map-indexed #(skill-tab-panel k %1 selected %2) tabs)]))))
 
 (defn skills-view [view]
   (let [skills-data (:skillsData view)
